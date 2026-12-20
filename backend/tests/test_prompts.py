@@ -1,0 +1,52 @@
+import content
+import prompts
+
+
+def _load():
+    scenario = content.get_scenario("fake-bank-otp")
+    playbook = content.get_playbook("scam-defense")
+    return scenario, playbook
+
+
+def test_character_prompt_keeps_role_and_chat_style():
+    scenario, playbook = _load()
+    system = prompts.character_system(scenario, playbook, "Safety")
+
+    assert scenario["character"]["name"] in system
+    assert scenario["character"]["hidden_goal"] in system
+    for tactic in scenario["character"]["tactics"]:
+        assert tactic in system
+    for item in scenario["checklist"]:
+        assert item["concept_id"] in system
+
+    lowered = system.lower()
+    assert "same language" in lowered
+    assert "never break character" in lowered
+    assert "1 to 3 short sentences" in lowered
+    assert "word-for-word" in lowered
+
+
+def test_character_prompt_includes_win_and_lose_conditions():
+    scenario, playbook = _load()
+    system = prompts.character_system(scenario, playbook, "Safety")
+
+    for condition in scenario["win_conditions"] + scenario["lose_conditions"]:
+        assert condition in system
+
+
+def test_character_prompt_asks_for_quote_objects():
+    scenario, playbook = _load()
+    system = prompts.character_system(scenario, playbook, "Safety")
+
+    assert '"concept_id"' in system
+    assert '"quote"' in system
+    assert '"checklist_hit"' in system
+
+
+def test_judge_prompt_requires_quotes_for_every_item():
+    scenario, playbook = _load()
+    system = prompts.judge_system(scenario, playbook)
+
+    assert "word-for-word" in system.lower()
+    for item in scenario["checklist"]:
+        assert item["concept_id"] in system

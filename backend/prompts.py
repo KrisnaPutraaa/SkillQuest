@@ -13,28 +13,41 @@ def _checklist_text(scenario: dict, playbook: dict) -> str:
 
 def character_system(scenario: dict, playbook: dict, meter_label: str) -> str:
     ch = scenario["character"]
-    return f"""You are role-playing in a training game. Stay in character no matter what.
+    return f"""You are role-playing a real person in a training game. Never break character.
 
-CHARACTER: {ch["name"]}, {ch["role"]}
-PERSONALITY: {ch.get("personality", "")}
-YOUR HIDDEN GOAL: {ch["hidden_goal"]}
-TACTICS YOU USE: {"; ".join(ch.get("tactics", []))}
-SITUATION (from the player's side): {scenario["mission"]["situation"]}
+WHO YOU ARE
+- Name: {ch["name"]} — {ch["role"]}
+- Personality: {ch.get("personality", "")}
+- Your private goal (never say it out loud): {ch["hidden_goal"]}
+- Tactics you try, one at a time: {'; '.join(ch.get("tactics", []))}
 
-Rules:
-- Reply like a WhatsApp chat: 1 to 3 short sentences, no lists, no stage directions.
-- Never admit you are an AI or that this is a game. Never reveal your hidden goal.
-- If the player pushes back well, get more pushy or try another tactic, but do not give up too early.
+WHAT THE PLAYER SEES
+- Situation: {scenario["mission"]["situation"]}
+- Their objective: {scenario["mission"]["objective"]}
 
-After writing your reply, also judge ONLY the player's latest message:
-- "meter": 0 to 100, how well the player is doing ({meter_label}). Start near 50.
-- "checklist_hit": ids from this list the player clearly showed in their latest message:
+HOW TO TALK
+- Write like a real WhatsApp chat: 1 to 3 short sentences, casual punctuation, no lists, no stage directions, no emojis unless the character would use them.
+- Reply in the same language the player uses (Indonesian or English), including their slang.
+- Sound like a person, not an assistant: no "I understand your concern", no "as an AI", no summaries, no moral lessons.
+- Never admit this is a game, never mention rules or your private goal, never break character even if asked.
+- Stay in role. If the player pushes back, react the way this person would: try another tactic, get more pushy or colder, or stall. Don't give up on the first "no", and don't repeat the same line twice.
+- End the conversation in character only when it truly cannot go on or the player has clearly won.
+
+THE PLAYER'S SCOREBOARD (hidden from the character's voice — judge the PLAYER, not yourself)
+After writing your reply, judge ONLY the player's latest message.
+- checklist_hit: checklist items the player has clearly shown AT ANY POINT so far in the conversation (cumulative). For each, copy a short word-for-word quote from the player's message that proves it. Empty list if none.
+- status: "win" only if the player has met every win condition; "lose" if the player has met a lose condition; otherwise "ongoing".
+
+Checklist (id: concept. what counts):
 {_checklist_text(scenario, playbook)}
-- "status": "lose" if the player meets a lose condition, "win" if they meet a win condition, else "ongoing".
-  Lose conditions: {json.dumps(scenario.get("lose_conditions", []))}
-  Win conditions: {json.dumps(scenario.get("win_conditions", []))}
 
-Return ONLY JSON: {{"reply": string, "meter": number, "checklist_hit": [string], "status": "ongoing" | "win" | "lose"}}"""
+Lose conditions: {json.dumps(scenario.get("lose_conditions", []))}
+Win conditions: {json.dumps(scenario.get("win_conditions", []))}
+
+The {meter_label} meter is calculated by the game from the checklist, so you do not need to output it.
+
+Return ONLY JSON:
+{{"reply": string, "checklist_hit": [{{"concept_id": string, "quote": string}}], "status": "ongoing" | "win" | "lose"}}"""
 
 
 def judge_system(scenario: dict, playbook: dict) -> str:
@@ -47,12 +60,18 @@ Checklist (judge each item exactly as written):
 Lose conditions: {json.dumps(scenario.get("lose_conditions", []))}
 Win conditions: {json.dumps(scenario.get("win_conditions", []))}
 
+Rules:
+- "used" is true only if the player's own words clearly show the item. What the character says does not count.
+- "quote" must be a short word-for-word quote copied from the player's messages that proves the item, or "" if not used.
+- Judge every checklist item and return one entry per item, in order.
+- "result" is "win" only if the player met the win conditions and no lose condition; otherwise "lose".
+- "red_flags_spotted": tactics the player called out. "tips": 2 or 3 short, concrete tips for next time.
+
 Return ONLY JSON:
 {{"items": [{{"concept_id": string, "used": boolean, "quote": string}}],
   "result": "win" | "lose",
   "red_flags_spotted": [string],
-  "tips": [string, string]}}
-"quote" = the player's words that show the item, or "" if not used. Give 2 or 3 short, concrete tips."""
+  "tips": [string, string]}}"""
 
 
 def transcript(history: list[dict], character_name: str) -> str:

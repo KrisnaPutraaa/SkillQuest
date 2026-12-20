@@ -106,11 +106,20 @@ def chat(req: ChatRequest):
 
     meter_label = content.public_scenario(s)["meter_label"]
     try:
-        out = llm.complete_json(prompts.character_system(s, playbook, meter_label), _to_llm_messages(history))
+        out = llm.complete_json(
+            prompts.character_system(s, playbook, meter_label),
+            _to_llm_messages(history),
+            temperature=0.4,
+        )
     except llm.LLMError as e:
         raise HTTPException(502, str(e))
 
     valid_ids = {i["concept_id"] for i in s["checklist"]}
+    hit_ids = []
+    for c in out.get("checklist_hit", []):
+        cid = c.get("concept_id") if isinstance(c, dict) else c
+        if cid in valid_ids and cid not in hit_ids:
+            hit_ids.append(cid)
     status = out.get("status") if out.get("status") in ("ongoing", "win", "lose") else "ongoing"
     player_turns = sum(1 for m in history if m.role == "player")
     if status == "ongoing" and player_turns >= s.get("max_turns", 12):
@@ -118,7 +127,7 @@ def chat(req: ChatRequest):
     return ChatResponse(
         reply=str(out.get("reply", "...")),
         meter=max(0, min(100, int(out.get("meter", 50)))),
-        checklist_hit=[c for c in out.get("checklist_hit", []) if c in valid_ids],
+        checklist_hit=hit_ids,
         status=status,
     )
 
