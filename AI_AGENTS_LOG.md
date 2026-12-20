@@ -13,3 +13,4 @@ How we used multiple AI coding agents to build SkillQuest. Add a row after any m
 |---|---|---|---|---|---|
 | 21 Dec | Krisna | Claude Code | Repo + full skeleton from the plan doc | `backend/` (5 endpoints, `llm.py` with Gemini/Groq/mock, prompts, scoring), `frontend/` (4 screens, components, `lib/api.ts`), `content/` schema + "fake bank OTP" scenario, README | |
 | 21 Dec | Krisna | Claude Code | Draft 2 more Scam Defense scenarios | `fake-courier-apk.json`, `fake-job-offer.json` (levels 2 and 3) | |
+| 21 Dec | Krisna | Claude Code | First real Gemini test on laptop | switched default to gemini-flash-lite-latest (~2s vs ~12s), retry on 429/503 in `llm.py` | |

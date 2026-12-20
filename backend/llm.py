@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import time
 
 import httpx
 
@@ -12,6 +13,21 @@ class LLMError(RuntimeError):
     pass
 
 
+def _post_with_retry(url: str, body: dict, headers: dict, retries: int = 2) -> httpx.Response:
+    """Free tiers often answer 429/503 ("high demand") for a moment; wait and try again."""
+    for attempt in range(retries + 1):
+        try:
+            r = httpx.post(url, json=body, headers=headers, timeout=TIMEOUT)
+        except httpx.TimeoutException as e:
+            if attempt == retries:
+                raise LLMError("LLM request timed out") from e
+            continue
+        if r.status_code not in (429, 500, 502, 503) or attempt == retries:
+            return r
+        time.sleep(1.5 * (attempt + 1))
+    return r
+
+
 def _provider() -> str:
     return os.getenv("LLM_PROVIDER", "gemini").lower()
 
@@ -20,7 +36,7 @@ def _gemini(system: str, messages: list[dict], temperature: float, json_mode: bo
     key = os.getenv("GEMINI_API_KEY")
     if not key:
         raise LLMError("GEMINI_API_KEY is not set")
-    model = os.getenv("GEMINI_MODEL", "gemini-flash-latest")
+    model = os.getenv("GEMINI_MODEL", "gemini-flash-lite-latest")
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     body = {
         "systemInstruction": {"parts": [{"text": system}]},
@@ -32,7 +48,7 @@ def _gemini(system: str, messages: list[dict], temperature: float, json_mode: bo
     }
     if json_mode:
         body["generationConfig"]["responseMimeType"] = "application/json"
-    r = httpx.post(url, json=body, headers={"x-goog-api-key": key}, timeout=TIMEOUT)
+    r = _post_with_retry(url, body, {"x-goog-api-key": key})
     if r.status_code != 200:
         raise LLMError(f"Gemini {r.status_code}: {r.text[:300]}")
     data = r.json()
@@ -53,8 +69,7 @@ def _groq(system: str, messages: list[dict], temperature: float, json_mode: bool
     }
     if json_mode:
         body["response_format"] = {"type": "json_object"}
-    r = httpx.post("https://api.groq.com/openai/v1/chat/completions", json=body,
-                   headers={"Authorization": f"Bearer {key}"}, timeout=TIMEOUT)
+    r = _post_with_retry("https://api.groq.com/openai/v1/chat/completions", body, {"Authorization": f"Bearer {key}"})
     if r.status_code != 200:
         raise LLMError(f"Groq {r.status_code}: {r.text[:300]}")
     return r.json()["choices"][0]["message"]["content"]
