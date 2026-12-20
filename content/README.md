@@ -1,0 +1,24 @@
+# content/ — game content (plain JSON)
+
+Edit these files by hand. The backend loads them on every request, so no code changes are needed to add a scenario.
+
+- `categories.json` — the category cards on the Home screen. `status`: `"live"` or `"coming_soon"`.
+- `playbooks/<category_id>.json` — key concepts for a category (+ credited sources).
+- `scenarios/<category_id>/<scenario_id>.json` — one file per level. The file name must equal its `id`.
+
+## Scenario fields
+
+| Field | Shown to player? | What it does |
+|---|---|---|
+| `id`, `category_id`, `level`, `title`, `difficulty` | yes | `level` 1, 2, 3 = unlock order |
+| `character.name`, `role`, `avatar` | yes | avatar image goes in `frontend/public/avatars/` |
+| `character.hidden_goal`, `personality`, `tactics` | **no** | only the AI sees these |
+| `mission.objective`, `mission.situation` | yes | mission card |
+| `opening_message` | yes | the character's first chat bubble |
+| `checklist[]` | hints only | `concept_id` must exist in the category playbook; `points` must add up to 100 |
+| `lose_patterns[]` | no | regex rules checked on the player's messages; a match = instant LOSE (e.g. `\\b\\d{6}\\b` = any 6-digit code) |
+| `lose_conditions`, `win_conditions` | no | plain-English rules for the AI judge |
+| `max_turns` | yes | game ends after this many player messages |
+| `debrief` | after the game | "what was really going on" text on the result screen |
+
+Copy `scenarios/scam-defense/fake-bank-otp.json` as a template for new scenarios.

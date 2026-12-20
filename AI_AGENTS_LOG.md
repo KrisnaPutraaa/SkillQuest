@@ -1,0 +1,14 @@
+# AI Agents Log
+
+How we used multiple AI coding agents to build SkillQuest. Add a row after any meaningful agent session (Forge Hacks bonus prize: best use of multiple AI coding agents).
+
+**Agents**
+- **Claude Code** (Krisna): repo setup, FastAPI backend, LLM wrapper, prompts, scoring, frontend skeleton and data wiring.
+- **Google Antigravity** (Eren): UI look and feel (colors, cards, chat bubbles, result screen).
+- **LLM content drafting**: first drafts of scenarios and playbooks, reviewed and edited by a human.
+
+**Handoff contract:** the JSON shapes in `content/` and the API types in `frontend/lib/api.ts`. Each agent works on its side of that contract.
+
+| Date | Who | Agent | Task | What it produced | What we fixed by hand |
+|---|---|---|---|---|---|
+| 21 Dec | Krisna | Claude Code | Repo + full skeleton from the plan doc | `backend/` (5 endpoints, `llm.py` with Gemini/Groq/mock, prompts, scoring), `frontend/` (4 screens, components, `lib/api.ts`), `content/` schema + "fake bank OTP" scenario, README | |

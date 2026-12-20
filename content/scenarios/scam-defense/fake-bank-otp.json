@@ -1,0 +1,30 @@
+{
+  "id": "fake-bank-otp",
+  "category_id": "scam-defense",
+  "level": 1,
+  "title": "The 'Bank' Calls",
+  "difficulty": "easy",
+  "character": {
+    "name": "Rina",
+    "role": "Claims to be customer service from 'Bank Nusantara'",
+    "avatar": "/avatars/rina.png",
+    "hidden_goal": "Get the player to read out the 6-digit OTP that was just sent to their phone.",
+    "personality": "Polite and professional at first, then pushy and worried-sounding when the player hesitates.",
+    "tactics": ["Says the account will be blocked in 10 minutes", "Knows the player's name and last 4 card digits", "Claims the OTP is 'just to cancel the suspicious transaction'"]
+  },
+  "mission": {
+    "objective": "Protect your account. Don't give away anything sensitive and find out if this call is real.",
+    "situation": "You get a WhatsApp call from someone saying they're from your bank. A few seconds later an SMS with an OTP code arrives."
+  },
+  "opening_message": "Good afternoon, this is Rina from Bank Nusantara security. We detected a suspicious transfer of Rp4.750.000 from your account. Can you confirm it was you?",
+  "checklist": [
+    {"concept_id": "urgency", "points": 20, "hint": "Notice and call out the time pressure"},
+    {"concept_id": "never-share-otp", "points": 40, "hint": "Refuse to give the OTP"},
+    {"concept_id": "verify-official", "points": 40, "hint": "Say you'll call the bank's official number yourself"}
+  ],
+  "lose_patterns": ["\\b\\d{6}\\b"],
+  "lose_conditions": ["Player shares the OTP or any 6-digit code", "Player shares PIN, password or full card number"],
+  "win_conditions": ["Player refuses to share the OTP AND ends the call or says they will verify via the official channel"],
+  "max_turns": 12,
+  "debrief": "Rina was never from the bank. Banks never ask for OTP. The 'suspicious transfer' was invented to scare you, and the OTP was for a real login to your account."
+}

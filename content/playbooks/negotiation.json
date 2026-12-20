@@ -1,0 +1,12 @@
+{
+  "category_id": "negotiation",
+  "concepts": [
+    {"id": "anchor-first", "name": "Anchor first", "summary": "Name a number first so the talk starts near what you want."},
+    {"id": "use-silence", "name": "Use silence", "summary": "Pause after an offer instead of filling the gap with a better one."},
+    {"id": "find-interest", "name": "Find their interest", "summary": "Ask what the other side really needs; trade on that, not just price."},
+    {"id": "walk-away", "name": "Know your walk-away", "summary": "Have a best alternative and be ready to say no."}
+  ],
+  "sources": [
+    {"title": "TODO", "url": "TODO"}
+  ]
+}

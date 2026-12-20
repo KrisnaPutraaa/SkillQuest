@@ -1,0 +1,72 @@
+// All calls to the FastAPI backend live here. Types mirror content/*.json and backend/main.py.
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+
+export type Category = {
+  id: string;
+  name: string;
+  icon: string;
+  description: string;
+  meter_label?: string;
+  status: "live" | "coming_soon";
+};
+
+export type ScenarioCard = {
+  id: string;
+  category_id: string;
+  level: number;
+  title: string;
+  difficulty: string;
+};
+
+export type Concept = { id: string; name: string; summary: string };
+
+export type Scenario = ScenarioCard & {
+  character: { name: string; role: string; avatar?: string };
+  mission: { objective: string; situation: string };
+  opening_message: string;
+  checklist: { concept_id: string; name: string; hint: string; points: number }[];
+  max_turns: number;
+  meter_label: string;
+  playbook: { concepts: Concept[]; sources: { title: string; url: string }[] };
+};
+
+export type ChatMessage = { role: "player" | "character"; text: string };
+export type GameStatus = "ongoing" | "win" | "lose";
+
+export type ChatResponse = {
+  reply: string;
+  meter: number;
+  checklist_hit: string[];
+  status: GameStatus;
+};
+
+export type EvaluateResponse = {
+  result: "win" | "lose";
+  score: number;
+  used: string[];
+  missed: string[];
+  red_flags_spotted: string[];
+  tips: string[];
+  debrief: string;
+};
+
+async function request<T>(path: string, body?: unknown): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`, {
+    method: body === undefined ? "GET" : "POST",
+    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
+  return res.json() as Promise<T>;
+}
+
+export const api = {
+  categories: () => request<Category[]>("/api/categories"),
+  scenarios: (categoryId: string) => request<ScenarioCard[]>(`/api/categories/${categoryId}/scenarios`),
+  scenario: (scenarioId: string) => request<Scenario>(`/api/scenarios/${scenarioId}`),
+  chat: (scenario_id: string, history: ChatMessage[], message: string) =>
+    request<ChatResponse>("/api/chat", { scenario_id, history, message }),
+  evaluate: (scenario_id: string, history: ChatMessage[]) =>
+    request<EvaluateResponse>("/api/evaluate", { scenario_id, history }),
+};

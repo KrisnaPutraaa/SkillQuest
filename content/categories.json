@@ -1,0 +1,5 @@
+[
+  {"id": "scam-defense", "name": "Scam Defense", "icon": "shield", "description": "Spot and shut down scammers before they get your money.", "meter_label": "Safety", "status": "live"},
+  {"id": "negotiation", "name": "Negotiation", "icon": "handshake", "description": "Get a better deal without burning the relationship.", "meter_label": "Deal", "status": "live"},
+  {"id": "persuasion", "name": "Persuasion", "icon": "megaphone", "description": "Coming soon", "status": "coming_soon"}
+]
