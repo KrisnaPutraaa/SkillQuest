@@ -114,20 +114,20 @@ def chat(req: ChatRequest):
     except llm.LLMError as e:
         raise HTTPException(502, str(e))
 
-    valid_ids = {i["concept_id"] for i in s["checklist"]}
-    hit_ids = []
-    for c in out.get("checklist_hit", []):
-        cid = c.get("concept_id") if isinstance(c, dict) else c
-        if cid in valid_ids and cid not in hit_ids:
-            hit_ids.append(cid)
+    player_msgs = [m.text for m in history if m.role == "player"]
+    hits = scoring.validate_hits(s, out.get("checklist_hit", []), player_msgs)
+    latest_hits = scoring.validate_hits(s, out.get("checklist_hit", []), [req.message])
+
     status = out.get("status") if out.get("status") in ("ongoing", "win", "lose") else "ongoing"
-    player_turns = sum(1 for m in history if m.role == "player")
+    if status == "win" and not latest_hits:
+        status = "ongoing"  # a win must be backed by something the player actually said
+    player_turns = len(player_msgs)
     if status == "ongoing" and player_turns >= s.get("max_turns", 12):
         status = "win"  # survived until the turn limit; /api/evaluate gives the real verdict
     return ChatResponse(
         reply=str(out.get("reply", "...")),
-        meter=max(0, min(100, int(out.get("meter", 50)))),
-        checklist_hit=hit_ids,
+        meter=scoring.compute_meter(s, set(hits), status == "lose"),
+        checklist_hit=hits,
         status=status,
     )
 
@@ -148,7 +148,7 @@ def evaluate(req: EvaluateRequest):
         raise HTTPException(502, str(e))
 
     all_ids = [i["concept_id"] for i in s["checklist"]]
-    used = {i.get("concept_id") for i in out.get("items", []) if i.get("used")} & set(all_ids)
+    used = set(scoring.validate_hits(s, out.get("items", []), player_msgs))
     lost = lost_by_rule or out.get("result") == "lose" or not player_msgs
     return EvaluateResponse(
         result="lose" if lost else "win",

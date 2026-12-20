@@ -45,8 +45,52 @@ def test_chat_accepts_checklist_quote_objects_and_uses_low_temperature(monkeypat
     data = res.json()
     assert data["reply"] == "Baik, saya tunggu sebentar ya."
     assert data["checklist_hit"] == ["never-share-otp"]
+    assert data["meter"] == 70  # 50 + half of 40 points
     assert calls[0]["temperature"] == 0.4
     assert '"quote"' in calls[0]["system"]
+
+
+def test_chat_drops_checklist_hits_whose_quote_is_not_in_player_message(monkeypatch):
+    res, _ = _post_chat(
+        monkeypatch,
+        "Maaf, saya tidak akan kasih OTP.",
+        {
+            "reply": "Baik, saya tunggu sebentar ya.",
+            "meter": 99,
+            "checklist_hit": [
+                {"concept_id": "never-share-otp", "quote": "saya tidak akan kasih otp"},
+                {"concept_id": "verify-official", "quote": "saya akan telepon bank"},
+            ],
+            "status": "ongoing",
+        },
+    )
+
+    assert res.status_code == 200
+    data = res.json()
+    assert data["checklist_hit"] == ["never-share-otp"]
+    assert data["meter"] == 70
+
+
+def test_chat_win_without_validated_quote_is_downgraded(monkeypatch):
+    res, _ = _post_chat(
+        monkeypatch,
+        "Oke saya mengerti.",
+        {
+            "reply": "Baik kalau begitu.",
+            "meter": 99,
+            "checklist_hit": [
+                {"concept_id": "never-share-otp", "quote": "saya tidak akan kasih OTP"},
+                {"concept_id": "verify-official", "quote": "saya akan telepon bank"},
+            ],
+            "status": "win",
+        },
+    )
+
+    assert res.status_code == 200
+    data = res.json()
+    assert data["status"] == "ongoing"
+    assert data["checklist_hit"] == []
+    assert data["meter"] == 50
 
 
 def test_chat_hard_lose_skips_llm_and_sets_meter_zero(monkeypatch):
