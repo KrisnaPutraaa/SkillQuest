@@ -34,13 +34,15 @@ def test_character_prompt_includes_win_and_lose_conditions():
         assert condition in system
 
 
-def test_character_prompt_asks_for_quote_objects():
+def test_character_prompt_asks_for_quote_objects_and_cumulative_hits():
     scenario, playbook = _load()
     system = prompts.character_system(scenario, playbook, "Safety")
+    lowered = system.lower()
 
     assert '"concept_id"' in system
     assert '"quote"' in system
     assert '"checklist_hit"' in system
+    assert "never drop" in lowered
 
 
 def test_judge_prompt_requires_quotes_for_every_item():

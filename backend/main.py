@@ -35,6 +35,7 @@ class ChatRequest(BaseModel):
     scenario_id: str
     history: list[Msg] = Field(default_factory=list, max_length=60)
     message: str = Field(min_length=1, max_length=1000)
+    known_hits: list[str] = Field(default_factory=list, max_length=20)
 
 
 class ChatResponse(BaseModel):
@@ -105,17 +106,23 @@ def chat(req: ChatRequest):
         return ChatResponse(reply="Thank you! 🙏 Processing now...", meter=0, checklist_hit=[], status="lose")
 
     meter_label = content.public_scenario(s)["meter_label"]
+    system = prompts.character_system(s, playbook, meter_label)
+    llm_messages = _to_llm_messages(history)
     try:
-        out = llm.complete_json(
-            prompts.character_system(s, playbook, meter_label),
-            _to_llm_messages(history),
-            temperature=0.4,
-        )
+        try:
+            out = llm.complete_json(system, llm_messages, temperature=0.4)
+        except llm.LLMError as e:
+            # Gemini sometimes answers with plain chat text instead of the JSON envelope; ask once more.
+            if not str(e).startswith("Model did not return JSON"):
+                raise
+            out = llm.complete_json(system, llm_messages, temperature=0.4)
     except llm.LLMError as e:
         raise HTTPException(502, str(e))
 
+    all_ids = [i["concept_id"] for i in s["checklist"]]
     player_msgs = [m.text for m in history if m.role == "player"]
-    hits = scoring.validate_hits(s, out.get("checklist_hit", []), player_msgs)
+    hits = set(scoring.validate_hits(s, out.get("checklist_hit", []), player_msgs))
+    hits |= set(req.known_hits) & set(all_ids)  # keep items already proven earlier; meter never drops
     latest_hits = scoring.validate_hits(s, out.get("checklist_hit", []), [req.message])
 
     status = out.get("status") if out.get("status") in ("ongoing", "win", "lose") else "ongoing"
@@ -126,8 +133,8 @@ def chat(req: ChatRequest):
         status = "win"  # survived until the turn limit; /api/evaluate gives the real verdict
     return ChatResponse(
         reply=str(out.get("reply", "...")),
-        meter=scoring.compute_meter(s, set(hits), status == "lose"),
-        checklist_hit=hits,
+        meter=scoring.compute_meter(s, hits, status == "lose"),
+        checklist_hit=[cid for cid in all_ids if cid in hits],
         status=status,
     )
 

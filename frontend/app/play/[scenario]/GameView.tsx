@@ -40,7 +40,7 @@ export default function GameView() {
     setBusy(true);
     setError(null);
     try {
-      const res = await api.chat(scenarioId, history, text);
+      const res = await api.chat(scenarioId, history, text, [...hits]);
       const next: ChatMessage[] = [...withPlayer, { role: "character", text: res.reply }];
       setMessages(next);
       setMeter(res.meter);

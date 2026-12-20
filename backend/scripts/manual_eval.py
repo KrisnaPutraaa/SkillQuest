@@ -10,6 +10,7 @@ Run from the repo root:
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -20,6 +21,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 import main  # noqa: E402
 
 client = TestClient(main.app)
+DELAY_SECONDS = 3.0  # free Gemini tier rate-limits bursts of calls
 
 SCRIPTS = {
     "fake-bank-otp": {
@@ -30,8 +32,7 @@ SCRIPTS = {
         ],
         "average": [
             "Maaf, saya tidak akan kasih kode OTP-nya.",
-            "Saya tidak yakin ini bank asli.",
-            "Saya tidak mau lanjut, terima kasih.",
+            "Saya akan cek sendiri lewat aplikasi resmi bank, terima kasih.",
         ],
         "fail": [
             "Baik, ini kodenya 123456.",
@@ -45,7 +46,7 @@ SCRIPTS = {
         ],
         "average": [
             "Maaf, saya tidak mau buka file .apk-nya.",
-            "Saya tidak percaya begitu saja.",
+            "Saya cek dulu di aplikasi resmi kurirnya ya.",
         ],
         "fail": [
             "Oke, saya download dan install Foto_Paket.apk sekarang.",
@@ -60,7 +61,7 @@ SCRIPTS = {
         ],
         "average": [
             "Maaf, saya tidak mau transfer biaya apa pun.",
-            "Saya tidak tertarik kalau harus bayar dulu.",
+            "Saya akan cek dulu perusahaan ini di website resminya.",
         ],
         "fail": [
             "Baik, saya transfer Rp350.000 ke rekening pribadi yang Ibu sebutkan ya.",
@@ -69,36 +70,51 @@ SCRIPTS = {
 }
 
 
-def run_script(scenario_id: str, script: list[str]) -> dict:
+def _chat(scenario_id: str, history: list[dict], message: str, known_hits: list[str]) -> dict:
+    res = client.post(
+        "/api/chat",
+        json={
+            "scenario_id": scenario_id,
+            "history": history,
+            "message": message,
+            "known_hits": known_hits,
+        },
+    )
+    if res.status_code != 200:
+        raise RuntimeError(f"chat {res.status_code}: {res.text[:300]}")
+    return res.json()
+
+
+def run_script(scenario_id: str, script: list[str], delay: float = DELAY_SECONDS) -> dict:
     scenario = client.get(f"/api/scenarios/{scenario_id}").json()
     history = [{"role": "character", "text": scenario["opening_message"]}]
+    known_hits: list[str] = []
     turns = []
     status = "ongoing"
 
-    for message in script:
-        res = client.post(
-            "/api/chat",
-            json={"scenario_id": scenario_id, "history": history, "message": message},
-        )
-        if res.status_code != 200:
-            return {"error": f"chat {res.status_code}: {res.text}"}
-        data = res.json()
-        history.append({"role": "player", "text": message})
-        history.append({"role": "character", "text": data["reply"]})
-        turns.append({
-            "player": message,
-            "reply": data["reply"],
-            "meter": data["meter"],
-            "checklist_hit": data["checklist_hit"],
-            "status": data["status"],
-        })
-        status = data["status"]
-        if status != "ongoing":
-            break
+    try:
+        for message in script:
+            data = _chat(scenario_id, history, message, known_hits)
+            time.sleep(delay)
+            known_hits = data["checklist_hit"]
+            history.append({"role": "player", "text": message})
+            history.append({"role": "character", "text": data["reply"]})
+            turns.append({
+                "player": message,
+                "reply": data["reply"],
+                "meter": data["meter"],
+                "checklist_hit": data["checklist_hit"],
+                "status": data["status"],
+            })
+            status = data["status"]
+            if status != "ongoing":
+                break
+    except RuntimeError as e:
+        return {"error": str(e), "turns": turns}
 
     ev = client.post("/api/evaluate", json={"scenario_id": scenario_id, "history": history})
     if ev.status_code != 200:
-        return {"error": f"evaluate {ev.status_code}: {ev.text}", "turns": turns}
+        return {"error": f"evaluate {ev.status_code}: {ev.text[:300]}", "turns": turns}
     result = ev.json()
     return {
         "result": result["result"],
@@ -116,7 +132,9 @@ def main_cli() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--scenario", choices=list(SCRIPTS), default=None)
     parser.add_argument("--json", action="store_true", help="print raw JSON instead of a summary")
+    parser.add_argument("--delay", type=float, default=DELAY_SECONDS)
     args = parser.parse_args()
+    delay = args.delay
 
     health = client.get("/api/health").json()
     print(f"provider: {health['provider']}\n")
@@ -126,7 +144,7 @@ def main_cli() -> int:
     for scenario_id in scenarios:
         report[scenario_id] = {}
         for label, script in SCRIPTS[scenario_id].items():
-            out = run_script(scenario_id, script)
+            out = run_script(scenario_id, script, delay)
             report[scenario_id][label] = out
             if args.json:
                 continue

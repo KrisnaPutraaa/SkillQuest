@@ -14,7 +14,7 @@ def _history():
     ]
 
 
-def _post_chat(monkeypatch, message, model_output):
+def _post_chat(monkeypatch, message, model_output, known_hits=None):
     calls = []
 
     def fake_complete_json(system, messages, temperature=0.7):
@@ -22,10 +22,10 @@ def _post_chat(monkeypatch, message, model_output):
         return model_output
 
     monkeypatch.setattr(llm, "complete_json", fake_complete_json)
-    res = client.post(
-        "/api/chat",
-        json={"scenario_id": "fake-bank-otp", "history": _history(), "message": message},
-    )
+    body = {"scenario_id": "fake-bank-otp", "history": _history(), "message": message}
+    if known_hits is not None:
+        body["known_hits"] = known_hits
+    res = client.post("/api/chat", json=body)
     return res, calls
 
 
@@ -69,6 +69,94 @@ def test_chat_drops_checklist_hits_whose_quote_is_not_in_player_message(monkeypa
     data = res.json()
     assert data["checklist_hit"] == ["never-share-otp"]
     assert data["meter"] == 70
+
+
+def test_chat_keeps_meter_when_llm_drops_previously_earned_hits(monkeypatch):
+    res, _ = _post_chat(
+        monkeypatch,
+        "Saya tahu akun saya katanya mau diblokir, tapi saya tidak terburu-buru.",
+        {
+            "reply": "Baik, tapi ini urgent sekali.",
+            "meter": 99,
+            "checklist_hit": [{"concept_id": "urgency", "quote": "saya tidak terburu-buru"}],
+            "status": "ongoing",
+        },
+        known_hits=["never-share-otp"],
+    )
+
+    assert res.status_code == 200
+    data = res.json()
+    assert data["checklist_hit"] == ["urgency", "never-share-otp"]
+    assert data["meter"] == 80  # 50 + (40 + 20) // 2
+
+
+def test_chat_ignores_unknown_known_hits(monkeypatch):
+    res, _ = _post_chat(
+        monkeypatch,
+        "Saya tidak akan kasih OTP.",
+        {
+            "reply": "Baik.",
+            "meter": 99,
+            "checklist_hit": [{"concept_id": "never-share-otp", "quote": "saya tidak akan kasih OTP"}],
+            "status": "ongoing",
+        },
+        known_hits=["not-a-real-concept", "urgency"],
+    )
+
+    assert res.status_code == 200
+    data = res.json()
+    assert data["checklist_hit"] == ["urgency", "never-share-otp"]
+    assert data["meter"] == 80
+
+
+def test_chat_retries_once_when_llm_returns_non_json(monkeypatch):
+    calls = []
+
+    def flaky_complete_json(system, messages, temperature=0.7):
+        calls.append(temperature)
+        if len(calls) == 1:
+            raise llm.LLMError("Model did not return JSON: Silakan dicek dulu ya")
+        return {
+            "reply": "Baik, saya tunggu kabarnya.",
+            "meter": 60,
+            "checklist_hit": [{"concept_id": "never-share-otp", "quote": "saya tidak akan kasih OTP"}],
+            "status": "ongoing",
+        }
+
+    monkeypatch.setattr(llm, "complete_json", flaky_complete_json)
+    res = client.post(
+        "/api/chat",
+        json={
+            "scenario_id": "fake-bank-otp",
+            "history": _history(),
+            "message": "Maaf, saya tidak akan kasih OTP.",
+        },
+    )
+
+    assert res.status_code == 200
+    assert res.json()["checklist_hit"] == ["never-share-otp"]
+    assert len(calls) == 2
+
+
+def test_chat_does_not_retry_when_provider_is_down(monkeypatch):
+    calls = []
+
+    def down_complete_json(system, messages, temperature=0.7):
+        calls.append(temperature)
+        raise llm.LLMError("Gemini 429: quota exceeded")
+
+    monkeypatch.setattr(llm, "complete_json", down_complete_json)
+    res = client.post(
+        "/api/chat",
+        json={
+            "scenario_id": "fake-bank-otp",
+            "history": _history(),
+            "message": "Maaf, saya tidak akan kasih OTP.",
+        },
+    )
+
+    assert res.status_code == 502
+    assert len(calls) == 1
 
 
 def test_chat_win_without_validated_quote_is_downgraded(monkeypatch):

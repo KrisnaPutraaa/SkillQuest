@@ -65,8 +65,8 @@ export const api = {
   categories: () => request<Category[]>("/api/categories"),
   scenarios: (categoryId: string) => request<ScenarioCard[]>(`/api/categories/${categoryId}/scenarios`),
   scenario: (scenarioId: string) => request<Scenario>(`/api/scenarios/${scenarioId}`),
-  chat: (scenario_id: string, history: ChatMessage[], message: string) =>
-    request<ChatResponse>("/api/chat", { scenario_id, history, message }),
+  chat: (scenario_id: string, history: ChatMessage[], message: string, known_hits: string[] = []) =>
+    request<ChatResponse>("/api/chat", { scenario_id, history, message, known_hits }),
   evaluate: (scenario_id: string, history: ChatMessage[]) =>
     request<EvaluateResponse>("/api/evaluate", { scenario_id, history }),
 };

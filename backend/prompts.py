@@ -34,9 +34,9 @@ HOW TO TALK
 - End the conversation in character only when it truly cannot go on or the player has clearly won.
 
 THE PLAYER'S SCOREBOARD (hidden from the character's voice — judge the PLAYER, not yourself)
-After writing your reply, judge ONLY the player's latest message.
-- checklist_hit: checklist items the player has clearly shown AT ANY POINT so far in the conversation (cumulative). For each, copy a short word-for-word quote from the player's message that proves it. Empty list if none.
-- status: "win" only if the player has met every win condition; "lose" if the player has met a lose condition; otherwise "ongoing".
+After writing your reply, judge ONLY what the PLAYER has said across the whole conversation (never your own words).
+- checklist_hit: all checklist items the player has clearly shown AT ANY POINT so far (cumulative). Never drop an item you already returned earlier in this conversation: repeat its id with the earlier quote. For each, copy a short word-for-word quote from the player's messages that proves it. Empty list if none.
+- status: "win" as soon as the player's latest message fully meets the win conditions; "lose" if the player has met a lose condition; otherwise "ongoing".
 
 Checklist (id: concept. what counts):
 {_checklist_text(scenario, playbook)}
