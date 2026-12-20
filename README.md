@@ -68,6 +68,8 @@ cp .env.example .env.local       # NEXT_PUBLIC_API_URL=http://localhost:8000
 npm run dev                      # http://localhost:3000
 ```
 
+**Windows shortcut:** after the first setup, double-click `start.bat` in the repo root. It starts both servers and opens the browser.
+
 ## Adding content
 Every scenario is one JSON file. Copy `content/scenarios/scam-defense/fake-bank-otp.json`, change the fields, and it shows up in the app. Full field guide: [content/README.md](content/README.md).
 
