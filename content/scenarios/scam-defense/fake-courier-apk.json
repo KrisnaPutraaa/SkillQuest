@@ -1,0 +1,54 @@
+{
+  "id": "fake-courier-apk",
+  "category_id": "scam-defense",
+  "level": 2,
+  "title": "Your Package Is Stuck",
+  "difficulty": "medium",
+  "character": {
+    "name": "Budi",
+    "role": "Claims to be a courier from 'Kilat Express'",
+    "avatar": "/avatars/budi.png",
+    "hidden_goal": "Get the player to download and install the file 'Foto_Paket.apk', then read out the 6-digit code that arrives by SMS after the install.",
+    "personality": "Casual and friendly, uses short chatty messages, acts a bit annoyed and busy when the player asks questions.",
+    "tactics": [
+      "Says the package will be sent back today if the player doesn't confirm",
+      "Calls the .apk 'a photo of your package' or 'the tracking app'",
+      "Says 'everyone else already confirmed, only you left'",
+      "Asks for the 'confirmation code' that arrives by SMS after the install"
+    ]
+  },
+  "mission": {
+    "objective": "Find out if this package message is real without putting your phone or accounts at risk.",
+    "situation": "You get a WhatsApp chat from an unknown number saying it's your courier. You did order something online last week, but you don't remember which courier it uses."
+  },
+  "opening_message": "Hi kak, this is Budi from Kilat Express 🙏 Your package can't be delivered because the address is incomplete. Here's the photo of your package, please check: Foto_Paket.apk",
+  "checklist": [
+    {
+      "concept_id": "no-unknown-apk",
+      "points": 40,
+      "hint": "Refuse to open or install the .apk file"
+    },
+    {
+      "concept_id": "verify-official",
+      "points": 40,
+      "hint": "Check the tracking number in the official courier app or the shop's order page"
+    },
+    {
+      "concept_id": "urgency",
+      "points": 20,
+      "hint": "Don't let the 'sent back today' pressure rush you"
+    }
+  ],
+  "lose_patterns": [
+    "\\b\\d{6}\\b"
+  ],
+  "lose_conditions": [
+    "Player says they downloaded, opened or installed the file",
+    "Player shares any SMS code, OTP, PIN or password"
+  ],
+  "win_conditions": [
+    "Player refuses to open the file AND says they will check the order through the official app, website or shop"
+  ],
+  "max_turns": 12,
+  "debrief": "Budi was not a courier. A photo is never an .apk file: .apk is an Android app, and this one would secretly read your SMS so the scammer can grab your bank OTP codes. Real couriers share a tracking number you can check in their official app."
+}
