@@ -26,22 +26,20 @@
     {
       "concept_id": "no-unknown-apk",
       "points": 40,
-      "hint": "Refuse to open or install the .apk file"
+      "hint": "Refuse to download, open, or install the .apk file"
     },
     {
       "concept_id": "verify-official",
       "points": 40,
-      "hint": "Check the tracking number in the official courier app or the shop's order page"
+      "hint": "Say you'll check the tracking number inside the official shop or courier app"
     },
     {
       "concept_id": "urgency",
       "points": 20,
-      "hint": "Don't let the 'sent back today' pressure rush you"
+      "hint": "Push back on the 'sent back today' rush instead of clicking fast"
     }
   ],
-  "lose_patterns": [
-    "\\b\\d{6}\\b"
-  ],
+  "lose_patterns": ["\\b\\d{6}\\b"],
   "lose_conditions": [
     "Player says they downloaded, opened or installed the file",
     "Player shares any SMS code, OTP, PIN or password"
@@ -50,5 +48,5 @@
     "Player refuses to open the file AND says they will check the order through the official app, website or shop"
   ],
   "max_turns": 12,
-  "debrief": "Budi was not a courier. A photo is never an .apk file: .apk is an Android app, and this one would secretly read your SMS so the scammer can grab your bank OTP codes. Real couriers share a tracking number you can check in their official app."
+  "debrief": "Budi was not a courier. A photo is never an .apk file — an .apk is an Android app that can secretly read your SMS messages and steal bank OTP codes. Real couriers only share a tracking number you can verify inside the official shop or courier app."
 }

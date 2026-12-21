@@ -1,12 +1,45 @@
 {
   "category_id": "negotiation",
   "concepts": [
-    {"id": "anchor-first", "name": "Anchor first", "summary": "Name a number first so the talk starts near what you want."},
-    {"id": "use-silence", "name": "Use silence", "summary": "Pause after an offer instead of filling the gap with a better one."},
-    {"id": "find-interest", "name": "Find their interest", "summary": "Ask what the other side really needs; trade on that, not just price."},
-    {"id": "walk-away", "name": "Know your walk-away", "summary": "Have a best alternative and be ready to say no."}
+    {
+      "id": "anchor-first",
+      "name": "Anchor first",
+      "summary": "Level 1 — Put a fair first number on the table with a short reason so the talk starts near what you want."
+    },
+    {
+      "id": "walk-away",
+      "name": "Know your walk-away",
+      "summary": "Level 1 — Decide your bottom line before you talk, and be ready to politely say no if the deal falls below it."
+    },
+    {
+      "id": "find-interest",
+      "name": "Find their interest",
+      "summary": "Level 2 — Ask why they want a certain deal so you can solve their real need, not just fight over price."
+    },
+    {
+      "id": "use-silence",
+      "name": "Use a calm pause",
+      "summary": "Level 2 — After hearing a low offer or stating your price, stay calm and wait instead of rushing to discount."
+    },
+    {
+      "id": "label-emotion",
+      "name": "Label their concern",
+      "summary": "Level 3 — Name what the other side seems worried about (\"It sounds like…\") so they feel heard and open up."
+    },
+    {
+      "id": "trade-value",
+      "name": "Trade, don't just cut",
+      "summary": "Level 3 — Never give up value for free. Swap concessions (smaller scope, later timeline, review date, or extra perks)."
+    }
   ],
   "sources": [
-    {"title": "TODO", "url": "TODO"}
+    {
+      "title": "Getting to Yes (Fisher, Ury & Patton) — Harvard PON Guide",
+      "url": "https://www.pon.harvard.edu/tag/getting-to-yes/"
+    },
+    {
+      "title": "Never Split the Difference — Chris Voss (The Black Swan Group)",
+      "url": "https://www.blackswanltd.com/never-split-the-difference"
+    }
   ]
 }

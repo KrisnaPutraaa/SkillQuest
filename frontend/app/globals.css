@@ -1,11 +1,44 @@
 @import "tailwindcss";
 
-/* Eren: put the color palette and fonts here (Tailwind v4 theme tokens). */
+/* SkillQuest theme tokens: warm off-white canvas + emerald & amber accents */
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-canvas: #faf8f3;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f3efe6;
+  --color-line: #e5dfd2;
+  --color-line-strong: #d4cbb8;
+
+  --color-ink: #1c1917;
+  --color-ink-muted: #57534e;
+  --color-ink-subtle: #78716c;
+
+  --color-primary: #047857;
+  --color-primary-hover: #065f46;
+  --color-primary-soft: #ecfdf5;
+  --color-primary-line: #a7f3d0;
+
+  --color-accent: #b45309;
+  --color-accent-fill: #d97706;
+  --color-accent-soft: #fffbeb;
+  --color-accent-line: #fde68a;
+
+  --color-danger: #b91c1c;
+  --color-danger-fill: #dc2626;
+  --color-danger-soft: #fef2f2;
+  --color-danger-line: #fecaca;
 }
 
 @layer base {
-  *, ::before, ::after { border-color: var(--color-slate-200); }
+  *, ::before, ::after {
+    border-color: var(--color-line);
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
 }
