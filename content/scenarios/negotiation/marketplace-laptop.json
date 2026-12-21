@@ -36,12 +36,13 @@
   ],
   "lose_patterns": [],
   "lose_conditions": [
-    "Player accepts or agrees to sell for less than Rp4.500.000",
+    "Player explicitly agrees to sell the laptop for Rp4.500.000 or less (a counter-offer, a question, or politely declining a lowball offer is NOT a loss)",
     "Player becomes rude or insulting instead of staying polite and firm"
   ],
   "win_conditions": [
     "Player closes a deal at Rp5.200.000 or higher, OR politely declines lowball offers and sticks to their minimum"
   ],
   "max_turns": 12,
+  "timeout_result": "judge",
   "debrief": "Dimas opened far below what he was actually willing to pay (Rp5.500.000). A calm counter-anchor backed by facts — plus knowing your Rp5.000.000 fallback — keeps you from panic-discounting just to get 'cash today'."
 }

@@ -45,6 +45,18 @@ def test_character_prompt_asks_for_quote_objects_and_cumulative_hits():
     assert "never drop" in lowered
 
 
+def test_negotiation_prompt_includes_wrap_up_rule():
+    scenario = content.get_scenario("marketplace-laptop")
+    playbook = content.get_playbook("negotiation")
+    system = prompts.character_system(scenario, playbook, "Deal").lower()
+
+    assert "negotiation" in system
+    assert "wrap up" in system
+
+    scam, scam_playbook = _load()
+    assert "wrap up" not in prompts.character_system(scam, scam_playbook, "Safety").lower()
+
+
 def test_judge_prompt_requires_quotes_for_every_item():
     scenario, playbook = _load()
     system = prompts.judge_system(scenario, playbook)

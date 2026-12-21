@@ -8,7 +8,7 @@ CONTENT_DIR = Path(__file__).resolve().parent.parent / "content"
 # Fields only the AI may see. Never send these to the browser.
 HIDDEN_CHARACTER_FIELDS = {"hidden_goal", "personality", "tactics"}
 SAFE_ID = re.compile(r"^[a-z0-9-]+$")  # ids come from URLs; block "../" tricks
-HIDDEN_SCENARIO_FIELDS = {"lose_patterns", "lose_conditions", "win_conditions", "debrief"}
+HIDDEN_SCENARIO_FIELDS = {"lose_patterns", "lose_conditions", "win_conditions", "debrief", "timeout_result"}
 
 
 def _read(path: Path):

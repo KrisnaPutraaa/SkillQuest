@@ -42,7 +42,7 @@ class ChatResponse(BaseModel):
     reply: str
     meter: int
     checklist_hit: list[str]
-    status: Literal["ongoing", "win", "lose"]
+    status: Literal["ongoing", "win", "lose", "ended"]
 
 
 class EvaluateRequest(BaseModel):
@@ -123,14 +123,14 @@ def chat(req: ChatRequest):
     player_msgs = [m.text for m in history if m.role == "player"]
     hits = set(scoring.validate_hits(s, out.get("checklist_hit", []), player_msgs))
     hits |= set(req.known_hits) & set(all_ids)  # keep items already proven earlier; meter never drops
-    latest_hits = scoring.validate_hits(s, out.get("checklist_hit", []), [req.message])
 
     status = out.get("status") if out.get("status") in ("ongoing", "win", "lose") else "ongoing"
-    if status == "win" and not latest_hits:
+    if status == "win" and not hits:
         status = "ongoing"  # a win must be backed by something the player actually said
     player_turns = len(player_msgs)
     if status == "ongoing" and player_turns >= s.get("max_turns", 12):
-        status = "win"  # survived until the turn limit; /api/evaluate gives the real verdict
+        # Scam Defense: surviving the turn limit counts as a win. Negotiation ("judge"): let /api/evaluate decide.
+        status = "ended" if s.get("timeout_result") == "judge" else "win"
     return ChatResponse(
         reply=str(out.get("reply", "...")),
         meter=scoring.compute_meter(s, hits, status == "lose"),

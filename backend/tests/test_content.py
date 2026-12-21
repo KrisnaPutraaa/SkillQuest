@@ -1,0 +1,29 @@
+import content
+
+
+NEGOTIATION_IDS = ("marketplace-laptop", "freelance-rate", "salary-raise")
+
+
+def test_negotiation_scenarios_use_judge_timeout_and_no_regex():
+    for scenario_id in NEGOTIATION_IDS:
+        s = content.get_scenario(scenario_id)
+        assert s is not None, scenario_id
+        assert s["category_id"] == "negotiation"
+        assert s.get("timeout_result") == "judge"
+        assert s.get("lose_patterns") == []
+
+
+def test_scam_defense_scenarios_keep_default_timeout():
+    for scenario_id in ("fake-bank-otp", "fake-courier-apk", "fake-job-offer"):
+        s = content.get_scenario(scenario_id)
+        assert s.get("timeout_result", "win") == "win"
+
+
+def test_negotiation_lose_conditions_state_thresholds():
+    assert "Rp4.500.000" in " ".join(content.get_scenario("marketplace-laptop")["lose_conditions"])
+    assert "Rp2.500.000" in " ".join(content.get_scenario("freelance-rate")["lose_conditions"])
+
+
+def test_public_scenario_hides_timeout_result():
+    s = content.get_scenario("marketplace-laptop")
+    assert "timeout_result" not in content.public_scenario(s)

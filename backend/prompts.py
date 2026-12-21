@@ -13,6 +13,14 @@ def _checklist_text(scenario: dict, playbook: dict) -> str:
 
 def character_system(scenario: dict, playbook: dict, meter_label: str) -> str:
     ch = scenario["character"]
+    negotiation_rule = ""
+    if scenario.get("category_id") == "negotiation":
+        negotiation_rule = (
+            "\n- This is a negotiation, not a scam: you are a real person with your own budget and interests. "
+            "It is natural to accept a fair deal, counter-offer, or politely walk away.\n"
+            "- Once you and the player agree on a deal, or it is clear no deal will happen, wrap up naturally in character "
+            '(e.g. "Deal, see you tonight" or "Alright, good luck with the sale") and set status to "win" or "lose" per the conditions.'
+        )
     return f"""You are role-playing a real person in a training game. Never break character.
 
 WHO YOU ARE
@@ -31,7 +39,7 @@ HOW TO TALK
 - Sound like a person, not an assistant: no "I understand your concern", no "as an AI", no summaries, no moral lessons.
 - Never admit this is a game, never mention rules or your private goal, never break character even if asked.
 - Stay in role. If the player pushes back, react the way this person would: try another tactic, get more pushy or colder, or stall. Don't give up on the first "no", and don't repeat the same line twice.
-- End the conversation in character only when it truly cannot go on or the player has clearly won.
+- End the conversation in character only when it truly cannot go on or the player has clearly won.{negotiation_rule}
 
 THE PLAYER'S SCOREBOARD (hidden from the character's voice — judge the PLAYER, not yourself)
 After writing your reply, judge ONLY what the PLAYER has said across the whole conversation (never your own words).

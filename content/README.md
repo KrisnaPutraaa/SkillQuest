@@ -19,6 +19,7 @@ Edit these files by hand. The backend loads them on every request, so no code ch
 | `lose_patterns[]` | no | regex rules checked on the player's messages; a match = instant LOSE (e.g. `\\b\\d{6}\\b` = any 6-digit code) |
 | `lose_conditions`, `win_conditions` | no | plain-English rules for the AI judge |
 | `max_turns` | yes | game ends after this many player messages |
+| `timeout_result` | no | `"win"` (default, e.g. Scam Defense: surviving the limit is a win) or `"judge"` (e.g. Negotiation: chat returns `status: "ended"` and `/api/evaluate` lets the judge decide) |
 | `debrief` | after the game | "what was really going on" text on the result screen |
 
 Copy `scenarios/scam-defense/fake-bank-otp.json` as a template for new scenarios.

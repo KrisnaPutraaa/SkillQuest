@@ -181,6 +181,91 @@ def test_chat_win_without_validated_quote_is_downgraded(monkeypatch):
     assert data["meter"] == 50
 
 
+def _long_history(player_turns: int):
+    msgs = [{"role": "character", "text": "Halo."}]
+    for i in range(player_turns):
+        msgs.append({"role": "player", "text": f"Pesan {i + 1}"})
+        msgs.append({"role": "character", "text": "Oke."})
+    return msgs
+
+
+def _post_with(monkeypatch, scenario_id, history, message, model_output, known_hits=None):
+    calls = []
+
+    def fake_complete_json(system, messages, temperature=0.7):
+        calls.append({"system": system, "messages": messages, "temperature": temperature})
+        return model_output
+
+    monkeypatch.setattr(llm, "complete_json", fake_complete_json)
+    body = {"scenario_id": scenario_id, "history": history, "message": message}
+    if known_hits is not None:
+        body["known_hits"] = known_hits
+    res = client.post("/api/chat", json=body)
+    return res, calls
+
+
+def test_chat_timeout_marks_ended_when_timeout_result_is_judge(monkeypatch):
+    res, _ = _post_with(
+        monkeypatch,
+        "marketplace-laptop",
+        _long_history(11),
+        "Harga saya Rp5.500.000 ya, kondisi mulus.",
+        {
+            "reply": "Baik, saya pertimbangkan dulu.",
+            "checklist_hit": [{"concept_id": "anchor-first", "quote": "harga saya Rp5.500.000"}],
+            "status": "ongoing",
+        },
+    )
+
+    assert res.status_code == 200
+    data = res.json()
+    assert data["status"] == "ended"
+    assert data["meter"] == 75  # 50 + 50 // 2, not zeroed on timeout
+
+
+def test_chat_timeout_defaults_to_win_for_scam_defense(monkeypatch):
+    res, _ = _post_with(
+        monkeypatch,
+        "fake-bank-otp",
+        _long_history(11),
+        "Maaf, saya tidak akan kasih OTP.",
+        {
+            "reply": "Baik kalau begitu.",
+            "checklist_hit": [{"concept_id": "never-share-otp", "quote": "saya tidak akan kasih OTP"}],
+            "status": "ongoing",
+        },
+    )
+
+    assert res.status_code == 200
+    data = res.json()
+    assert data["status"] == "win"
+    assert data["meter"] == 70
+
+
+def test_chat_negotiation_win_on_closing_message_with_earlier_evidence(monkeypatch):
+    history = [
+        {"role": "character", "text": "Rp3.800.000, deal?"},
+        {"role": "player", "text": "Harga saya Rp5.500.000 ya, kondisi mulus."},
+        {"role": "character", "text": "Naik sedikit, Rp5.200.000 bisa?"},
+    ]
+    res, _ = _post_with(
+        monkeypatch,
+        "marketplace-laptop",
+        history,
+        "Deal, Rp5.200.000 ya.",
+        {
+            "reply": "Deal, saya ambil malam ini.",
+            "checklist_hit": [{"concept_id": "anchor-first", "quote": "Harga saya Rp5.500.000"}],
+            "status": "win",
+        },
+    )
+
+    assert res.status_code == 200
+    data = res.json()
+    assert data["status"] == "win"
+    assert data["checklist_hit"] == ["anchor-first"]
+
+
 def test_chat_hard_lose_skips_llm_and_sets_meter_zero(monkeypatch):
     def fail_if_called(*args, **kwargs):
         raise AssertionError("LLM must not be called on a hard lose")

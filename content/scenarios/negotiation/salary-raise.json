@@ -46,12 +46,13 @@
   ],
   "lose_patterns": [],
   "lose_conditions": [
-    "Player gives up immediately and accepts no raise with no follow-up plan",
+    "Player gives up immediately and accepts no raise with no follow-up plan (asking for a written review, milestone, or trade is NOT giving up)",
     "Player threatens to quit angrily or becomes confrontational"
   ],
   "win_conditions": [
     "Player secures a meaningful raise (e.g., 10%+) OR a concrete written trade (partial raise now + scheduled review/title milestone) while keeping rapport strong"
   ],
   "max_turns": 12,
+  "timeout_result": "judge",
   "debrief": "Mr. Hendra actually wanted to keep you — he just had finance pressure hanging over him. Naming that pressure, tying your anchor to clear impact, and trading toward a phased or milestone-based agreement turns a tense 'no' into a workable 'yes'."
 }

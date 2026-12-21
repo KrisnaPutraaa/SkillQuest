@@ -46,12 +46,13 @@
   ],
   "lose_patterns": [],
   "lose_conditions": [
-    "Player agrees to build the full menu and booking website for Rp2.500.000 or less",
+    "Player explicitly agrees to build the full menu and booking website for Rp2.500.000 or less (a counter-offer, or trimming the scope to a menu-only MVP, is NOT a loss)",
     "Player agrees to work purely for exposure or unconfirmed future projects"
   ],
   "win_conditions": [
     "Player holds a fair rate (Rp4.000.000+) OR trims the scope to match her budget (e.g., menu-only MVP now, booking later) AND discovers her real priority"
   ],
   "max_turns": 12,
+  "timeout_result": "judge",
   "debrief": "Maya's biggest worry wasn't getting every feature — it was launching smoothly before reopening day. By anchoring your real rate, asking about her priorities, and adjusting scope instead of slashing your price, both sides can win without burning trust."
 }
