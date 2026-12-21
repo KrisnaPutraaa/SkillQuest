@@ -42,6 +42,7 @@
   "win_conditions": [
     "Player closes a deal at Rp5.200.000 or higher, OR politely declines lowball offers and sticks to their minimum"
   ],
+  "min_turns": 3,
   "max_turns": 12,
   "timeout_result": "judge",
   "debrief": "Dimas opened far below what he was actually willing to pay (Rp5.500.000). A calm counter-anchor backed by facts — plus knowing your Rp5.000.000 fallback — keeps you from panic-discounting just to get 'cash today'."

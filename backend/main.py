@@ -106,7 +106,10 @@ def chat(req: ChatRequest):
         return ChatResponse(reply="Thank you! 🙏 Processing now...", meter=0, checklist_hit=[], status="lose")
 
     meter_label = content.public_scenario(s)["meter_label"]
-    system = prompts.character_system(s, playbook, meter_label)
+    player_msgs = [m.text for m in history if m.role == "player"]
+    player_turns = len(player_msgs)
+    can_win = player_turns >= s.get("min_turns", 1)
+    system = prompts.character_system(s, playbook, meter_label, can_win)
     llm_messages = _to_llm_messages(history)
     try:
         try:
@@ -120,14 +123,18 @@ def chat(req: ChatRequest):
         raise HTTPException(502, str(e))
 
     all_ids = [i["concept_id"] for i in s["checklist"]]
-    player_msgs = [m.text for m in history if m.role == "player"]
     hits = set(scoring.validate_hits(s, out.get("checklist_hit", []), player_msgs))
     hits |= set(req.known_hits) & set(all_ids)  # keep items already proven earlier; meter never drops
 
     status = out.get("status") if out.get("status") in ("ongoing", "win", "lose") else "ongoing"
-    if status == "win" and not hits:
-        status = "ongoing"  # a win must be backed by something the player actually said
-    player_turns = len(player_msgs)
+    # A win must be backed by something the player actually said. A negotiation can close on a short "Deal!",
+    # so earlier evidence counts there; everywhere else the latest message itself must prove it.
+    if s["category_id"] == "negotiation":
+        win_proof = hits
+    else:
+        win_proof = scoring.validate_hits(s, out.get("checklist_hit", []), [req.message])
+    if status == "win" and not (can_win and win_proof):
+        status = "ongoing"
     if status == "ongoing" and player_turns >= s.get("max_turns", 12):
         # Scam Defense: surviving the turn limit counts as a win. Negotiation ("judge"): let /api/evaluate decide.
         status = "ended" if s.get("timeout_result") == "judge" else "win"

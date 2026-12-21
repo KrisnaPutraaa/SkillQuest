@@ -11,6 +11,7 @@ def test_negotiation_scenarios_use_judge_timeout_and_no_regex():
         assert s["category_id"] == "negotiation"
         assert s.get("timeout_result") == "judge"
         assert s.get("lose_patterns") == []
+        assert s.get("min_turns") == 3
 
 
 def test_scam_defense_scenarios_keep_default_timeout():
@@ -27,3 +28,4 @@ def test_negotiation_lose_conditions_state_thresholds():
 def test_public_scenario_hides_timeout_result():
     s = content.get_scenario("marketplace-laptop")
     assert "timeout_result" not in content.public_scenario(s)
+    assert "min_turns" not in content.public_scenario(s)
