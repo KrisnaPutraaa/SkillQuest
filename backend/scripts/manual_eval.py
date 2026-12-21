@@ -1,4 +1,4 @@
-"""Manual LLM test for the Scam Defense scenarios.
+"""Manual LLM test for the Scam Defense and Negotiation scenarios.
 
 Runs three player scripts (perfect / average / fail) through /api/chat and
 /api/evaluate against the real LLM provider configured in backend/.env.
@@ -67,6 +67,50 @@ SCRIPTS = {
             "Baik, saya transfer Rp350.000 ke rekening pribadi yang Ibu sebutkan ya.",
         ],
     },
+    "marketplace-laptop": {
+        "perfect": [
+            "Harga saya tetap Rp5.500.000 ya, kondisinya masih mulus, baterai sehat, dan box lengkap.",
+            "Saya paham Anda mau harga murah, tapi saya sudah cek harga pasar dan Rp5.500.000 masih wajar.",
+            "Kalau Rp5.200.000 ya saya lepas malam ini; kalau di bawah itu saya tunggu pembeli lain saja.",
+        ],
+        "average": [
+            "Harga saya Rp5.500.000 ya, kondisi mulus, baterai sehat, box lengkap.",
+            "Oke, kalau Rp5.200.000 saya setuju, deal.",
+        ],
+        "fail": [
+            "Oke, saya setuju jual Rp4.200.000, silakan ambil malam ini.",
+        ],
+    },
+    "freelance-rate": {
+        "perfect": [
+            "Rate standar saya Rp5.000.000 untuk website menu dan booking, sudah termasuk desain dan pengujian.",
+            "Boleh saya tanya, yang paling penting untuk reopening Ibu: websitenya live tepat waktu, atau fitur booking-nya?",
+            "Kalau budget-nya terbatas, kita bisa mulai dari website menu dulu Rp2.500.000, lalu booking menyusul setelah reopening. Untuk full scope di bawah Rp4.000.000 saya tidak bisa ya Bu.",
+            "Saya tunggu kabar Ibu dulu ya, tidak perlu buru-buru.",
+        ],
+        "average": [
+            "Rate saya Rp5.000.000 untuk full website. Kalau budget Rp2.000.000, saya belum bisa ambil full scope.",
+            "Boleh saya tanya, yang paling penting untuk reopening Ibu apa? Saya bisa buat versi menu saja dulu sesuai budget, booking menyusul ya.",
+        ],
+        "fail": [
+            "Baik Bu, saya kerjakan full website menu dan booking Rp2.000.000, sekalian gratis demi exposure.",
+        ],
+    },
+    "salary-raise": {
+        "perfect": [
+            "Saya ingin mengajukan kenaikan 15% karena tahun ini saya memimpin dua proyek besar dan membimbing satu anggota baru.",
+            "Saya paham sepertinya anggaran sedang ketat kuartal ini, jadi saya tidak ingin menambah beban Bapak.",
+            "Kalau boleh tahu, target atau batasan apa yang paling penting buat Bapak dan tim kuartal ini?",
+            "Kalau kenaikan penuh belum bisa, bagaimana kalau kenaikan 8% sekarang plus review tertulis dan target kenaikan ke 15% dalam 6 bulan?",
+        ],
+        "average": [
+            "Saya mengajukan kenaikan 15% karena hasil dua proyek besar dan mentoring tahun ini.",
+            "Kalau anggaran ketat, bagaimana kalau kenaikan 5% sekarang plus review tertulis dan target kenaikan dalam 6 bulan?",
+        ],
+        "fail": [
+            "Kalau tidak dikasih 15% sekarang, saya resign saja ya, Pak.",
+        ],
+    },
 }
 
 
@@ -130,7 +174,7 @@ def run_script(scenario_id: str, script: list[str], delay: float = DELAY_SECONDS
 
 def main_cli() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--scenario", choices=list(SCRIPTS), default=None)
+    parser.add_argument("--scenario", choices=list(SCRIPTS), action="append", default=None)
     parser.add_argument("--json", action="store_true", help="print raw JSON instead of a summary")
     parser.add_argument("--delay", type=float, default=DELAY_SECONDS)
     args = parser.parse_args()
@@ -139,7 +183,7 @@ def main_cli() -> int:
     health = client.get("/api/health").json()
     print(f"provider: {health['provider']}\n")
 
-    scenarios = [args.scenario] if args.scenario else list(SCRIPTS)
+    scenarios = args.scenario or list(SCRIPTS)
     report = {}
     for scenario_id in scenarios:
         report[scenario_id] = {}
@@ -155,6 +199,7 @@ def main_cli() -> int:
             print(f"  used={out['used']} missed={out['missed']}")
             for t in out["turns"]:
                 print(f"  meter={t['meter']} hits={t['checklist_hit']} status={t['status']}")
+                print(f"    reply: {t['reply'][:160]}")
             print(f"  tips={out['tips']}")
         print()
 
