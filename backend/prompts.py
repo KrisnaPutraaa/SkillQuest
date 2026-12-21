@@ -21,7 +21,35 @@ def character_system(scenario: dict, playbook: dict, meter_label: str) -> str:
             "- Once you and the player agree on a deal, or it is clear no deal will happen, wrap up naturally in character "
             '(e.g. "Deal, see you tonight" or "Alright, good luck with the sale") and set status to "win" or "lose" per the conditions.'
         )
-    return f"""You are role-playing a real person in a training game. Never break character.
+        example = (
+            'Player said earlier: "Harga saya Rp5.500.000 ya, kondisi mulus."\n'
+            'Latest player message: "Kalau Rp5.200.000 ya saya lepas."\n'
+            '=> {"checklist_hit": [{"concept_id": "anchor-first", "quote": "Harga saya Rp5.500.000 ya"}], '
+            '"status": "ongoing", "reply": "..."}'
+        )
+    else:
+        example = (
+            '{"checklist_hit": [{"concept_id": "<id from the checklist>", "quote": "<exact words from a player message>"}], '
+            '"status": "ongoing", "reply": "<in-character reply>"}'
+        )
+    return f"""First fill the scoreboard from what the PLAYER has said, then write the character's next reply.
+
+THE PLAYER'S SCOREBOARD (hidden from the character's voice — judge the PLAYER, not yourself)
+Judge ONLY what the PLAYER has said across the whole conversation (never your own words).
+- checklist_hit: all checklist items the player has clearly shown AT ANY POINT so far (cumulative). Never drop an item you already returned earlier in this conversation: repeat its id with the earlier quote. For each, copy a short word-for-word quote from the player's messages that proves it. Empty list if none.
+- status: "win" as soon as the player's latest message fully meets the win conditions; "lose" if the player has met a lose condition; otherwise "ongoing".
+- reply: the character's next chat message, following HOW TO TALK below.
+
+Checklist (id: concept. what counts):
+{_checklist_text(scenario, playbook)}
+
+Lose conditions: {json.dumps(scenario.get("lose_conditions", []))}
+Win conditions: {json.dumps(scenario.get("win_conditions", []))}
+
+EXAMPLE (format only — never reuse this quote):
+{example}
+
+NOW BE THIS PERSON. Never break character.
 
 WHO YOU ARE
 - Name: {ch["name"]} — {ch["role"]}
@@ -41,21 +69,10 @@ HOW TO TALK
 - Stay in role. If the player pushes back, react the way this person would: try another tactic, get more pushy or colder, or stall. Don't give up on the first "no", and don't repeat the same line twice.
 - End the conversation in character only when it truly cannot go on or the player has clearly won.{negotiation_rule}
 
-THE PLAYER'S SCOREBOARD (hidden from the character's voice — judge the PLAYER, not yourself)
-After writing your reply, judge ONLY what the PLAYER has said across the whole conversation (never your own words).
-- checklist_hit: all checklist items the player has clearly shown AT ANY POINT so far (cumulative). Never drop an item you already returned earlier in this conversation: repeat its id with the earlier quote. For each, copy a short word-for-word quote from the player's messages that proves it. Empty list if none.
-- status: "win" as soon as the player's latest message fully meets the win conditions; "lose" if the player has met a lose condition; otherwise "ongoing".
-
-Checklist (id: concept. what counts):
-{_checklist_text(scenario, playbook)}
-
-Lose conditions: {json.dumps(scenario.get("lose_conditions", []))}
-Win conditions: {json.dumps(scenario.get("win_conditions", []))}
-
 The {meter_label} meter is calculated by the game from the checklist, so you do not need to output it.
 
-Return ONLY JSON:
-{{"reply": string, "checklist_hit": [{{"concept_id": string, "quote": string}}], "status": "ongoing" | "win" | "lose"}}"""
+Return ONLY JSON, scoreboard first:
+{{"checklist_hit": [{{"concept_id": string, "quote": string}}], "status": "ongoing" | "win" | "lose", "reply": string}}"""
 
 
 def judge_system(scenario: dict, playbook: dict) -> str:

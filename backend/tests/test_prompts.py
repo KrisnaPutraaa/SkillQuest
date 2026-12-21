@@ -34,6 +34,19 @@ def test_character_prompt_includes_win_and_lose_conditions():
         assert condition in system
 
 
+def test_character_prompt_puts_scoreboard_first_with_example():
+    scenario, playbook = _load()
+    system = prompts.character_system(scenario, playbook, "Safety")
+
+    assert system.index("THE PLAYER'S SCOREBOARD") < system.index("WHO YOU ARE")
+    assert "EXAMPLE (format only" in system
+
+    negotiation = content.get_scenario("marketplace-laptop")
+    negotiation_prompt = prompts.character_system(negotiation, content.get_playbook("negotiation"), "Deal")
+    assert "anchor-first" in negotiation_prompt
+    assert "anchor-first" not in system
+
+
 def test_character_prompt_asks_for_quote_objects_and_cumulative_hits():
     scenario, playbook = _load()
     system = prompts.character_system(scenario, playbook, "Safety")

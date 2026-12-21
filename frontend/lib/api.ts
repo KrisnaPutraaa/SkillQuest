@@ -32,7 +32,7 @@ export type Scenario = ScenarioCard & {
 };
 
 export type ChatMessage = { role: "player" | "character"; text: string };
-export type GameStatus = "ongoing" | "win" | "lose";
+export type GameStatus = "ongoing" | "win" | "lose" | "ended";
 
 export type ChatResponse = {
   reply: string;
