@@ -52,6 +52,7 @@
   "win_conditions": [
     "Player holds a fair rate (Rp4.000.000+) OR trims the scope to match her budget (e.g., menu-only MVP now, booking later) AND discovers her real priority"
   ],
+  "min_turns": 3,
   "max_turns": 12,
   "timeout_result": "judge",
   "debrief": "Maya's biggest worry wasn't getting every feature — it was launching smoothly before reopening day. By anchoring your real rate, asking about her priorities, and adjusting scope instead of slashing your price, both sides can win without burning trust."

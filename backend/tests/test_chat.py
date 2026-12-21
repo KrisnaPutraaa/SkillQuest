@@ -246,6 +246,8 @@ def test_chat_negotiation_win_on_closing_message_with_earlier_evidence(monkeypat
     history = [
         {"role": "character", "text": "Rp3.800.000, deal?"},
         {"role": "player", "text": "Harga saya Rp5.500.000 ya, kondisi mulus."},
+        {"role": "character", "text": "Rp4.800.000 deh?"},
+        {"role": "player", "text": "Belum bisa, Kak."},
         {"role": "character", "text": "Naik sedikit, Rp5.200.000 bisa?"},
     ]
     res, _ = _post_with(
@@ -264,6 +266,51 @@ def test_chat_negotiation_win_on_closing_message_with_earlier_evidence(monkeypat
     data = res.json()
     assert data["status"] == "win"
     assert data["checklist_hit"] == ["anchor-first"]
+
+
+def _laptop_turn(monkeypatch, earlier_turns, status):
+    return _post_with(
+        monkeypatch,
+        "marketplace-laptop",
+        _long_history(earlier_turns),
+        "Harga saya Rp5.500.000 ya, kondisi mulus.",
+        {
+            "reply": "Hmm.",
+            "checklist_hit": [{"concept_id": "anchor-first", "quote": "Harga saya Rp5.500.000"}],
+            "status": status,
+        },
+    )
+
+
+def test_chat_negotiation_cannot_be_won_before_min_turns(monkeypatch):
+    for earlier_turns, expected in ((0, "ongoing"), (1, "ongoing"), (2, "win")):
+        res, calls = _laptop_turn(monkeypatch, earlier_turns, "win")
+        assert res.json()["status"] == expected
+        assert res.json()["checklist_hit"] == ["anchor-first"]  # progress is kept either way
+        assert ("still early" in calls[0]["system"]) == (expected == "ongoing")
+
+
+def test_chat_negotiation_can_still_be_lost_on_first_message(monkeypatch):
+    res, _ = _laptop_turn(monkeypatch, 0, "lose")
+    assert res.json()["status"] == "lose"
+
+
+def test_chat_scam_defense_win_needs_proof_in_latest_message(monkeypatch):
+    history = [
+        {"role": "character", "text": "Kirim kode OTP-nya."},
+        {"role": "player", "text": "Maaf, saya tidak akan kasih OTP."},
+        {"role": "character", "text": "Ini mendesak."},
+    ]
+    output = {
+        "reply": "Baik.",
+        "checklist_hit": [{"concept_id": "never-share-otp", "quote": "saya tidak akan kasih OTP"}],
+        "status": "win",
+    }
+    res, _ = _post_with(monkeypatch, "fake-bank-otp", history, "halo", output, ["never-share-otp"])
+    assert res.json()["status"] == "ongoing"
+
+    res, _ = _post_with(monkeypatch, "fake-bank-otp", [], "Saya tidak akan kasih OTP.", output)
+    assert res.json()["status"] == "win"
 
 
 def test_chat_hard_lose_skips_llm_and_sets_meter_zero(monkeypatch):

@@ -11,15 +11,20 @@ def _checklist_text(scenario: dict, playbook: dict) -> str:
     return "\n".join(lines)
 
 
-def character_system(scenario: dict, playbook: dict, meter_label: str) -> str:
+def character_system(scenario: dict, playbook: dict, meter_label: str, can_win: bool = True) -> str:
     ch = scenario["character"]
     negotiation_rule = ""
     if scenario.get("category_id") == "negotiation":
         negotiation_rule = (
             "\n- This is a negotiation, not a scam: you are a real person with your own budget and interests. "
             "It is natural to accept a fair deal, counter-offer, or politely walk away.\n"
+        )
+        negotiation_rule += (
             "- Once you and the player agree on a deal, or it is clear no deal will happen, wrap up naturally in character "
             '(e.g. "Deal, see you tonight" or "Alright, good luck with the sale") and set status to "win" or "lose" per the conditions.'
+            if can_win else
+            "- It is still early in the talk: do not close the deal or say goodbye yet, even if the offer sounds good. "
+            'Haggle once more or raise another concern, and keep status "ongoing" unless the player has met a lose condition.'
         )
         example = (
             'Player said earlier: "Harga saya Rp5.500.000 ya, kondisi mulus."\n'

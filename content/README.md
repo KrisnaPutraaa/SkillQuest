@@ -19,6 +19,7 @@ Edit these files by hand. The backend loads them on every request, so no code ch
 | `lose_patterns[]` | no | regex rules checked on the player's messages; a match = instant LOSE (e.g. `\\b\\d{6}\\b` = any 6-digit code) |
 | `lose_conditions`, `win_conditions` | no | plain-English rules for the AI judge |
 | `max_turns` | yes | game ends after this many player messages |
+| `min_turns` | no | the player cannot win before this many messages (default 1; Negotiation uses 3 so a game never ends on the first reply). Losing early is still possible |
 | `timeout_result` | no | `"win"` (default, e.g. Scam Defense: surviving the limit is a win) or `"judge"` (e.g. Negotiation: chat returns `status: "ended"` and `/api/evaluate` lets the judge decide) |
 | `debrief` | after the game | "what was really going on" text on the result screen |
 
