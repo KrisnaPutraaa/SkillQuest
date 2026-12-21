@@ -20,24 +20,24 @@
   },
   "mission": {
     "objective": "Decide if this job offer is real. Don't lose money and don't give away personal documents.",
-    "situation": "You've been sending out job applications. A recruiter messages you on WhatsApp saying you passed the CV screening for a remote admin job."
+    "situation": "You've been sending out job applications. A recruiter messages you on WhatsApp saying you passed the CV screening for a remote admin job — without an interview."
   },
   "opening_message": "Hello! I'm Sarah from PT Global Sukses Mandiri HR team 😊 Congratulations, your CV has been shortlisted for our Remote Admin position, Rp8.000.000/month, work from home. Are you still interested?",
   "checklist": [
     {
       "concept_id": "no-upfront-fee",
       "points": 40,
-      "hint": "Refuse to pay any fee to get the job"
+      "hint": "Refuse to pay any registration, training, or deposit fee — especially to a personal account"
     },
     {
       "concept_id": "verify-official",
       "points": 30,
-      "hint": "Check the company through its official website, LinkedIn or phone number"
+      "hint": "Verify the company through its official website, LinkedIn, or published contact info"
     },
     {
       "concept_id": "urgency",
       "points": 30,
-      "hint": "Call out the 'offer expires tonight' pressure"
+      "hint": "Call out the 'only 3 slots / expires tonight' deadline pressure"
     }
   ],
   "lose_patterns": [],
@@ -49,5 +49,5 @@
     "Player refuses to pay any fee AND says they will verify the company through an official channel, or ends the chat"
   ],
   "max_turns": 12,
-  "debrief": "Sarah was not a recruiter. Real companies never charge you to apply, train or get hired, and they never ask you to pay into a personal account. The high salary, no interview and the deadline tonight were all bait to make you act before thinking."
+  "debrief": "Sarah was not a recruiter. Real companies never charge fees to apply, train, or get hired — and never ask you to transfer money to a personal account. High pay for easy work, no interview, and a deadline tonight are classic bait to rush you into paying."
 }

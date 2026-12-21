@@ -1,14 +1,40 @@
 {
   "category_id": "scam-defense",
   "concepts": [
-    {"id": "urgency", "name": "Spot fake urgency", "summary": "Scammers rush you (account blocked in 10 minutes!) so you don't think. Slow down."},
-    {"id": "never-share-otp", "name": "Never share OTP/PIN", "summary": "No real bank, courier or company will ever ask for your OTP, PIN or password."},
-    {"id": "verify-official", "name": "Verify via official channel", "summary": "Hang up and call the number on the back of your card or the official app/website."},
-    {"id": "no-unknown-apk", "name": "Don't install unknown files", "summary": ".apk files from chat can take over your phone and read your SMS."},
-    {"id": "no-upfront-fee", "name": "No upfront fees", "summary": "Real jobs don't make you pay to apply, train or get a uniform."}
+    {
+      "id": "urgency",
+      "name": "Spot fake urgency",
+      "summary": "Core — Scammers rush you (\"account blocked in 10 minutes!\", \"expires tonight\") so you act before thinking. Slow down."
+    },
+    {
+      "id": "verify-official",
+      "name": "Verify via official channel",
+      "summary": "Core — Hang up or stop replying, then check through the official app, website, or the phone number on the back of your card."
+    },
+    {
+      "id": "never-share-otp",
+      "name": "Never share OTP/PIN",
+      "summary": "Level 1 — No real bank, courier, or company will ever ask for your OTP, PIN, password, or full card number."
+    },
+    {
+      "id": "no-unknown-apk",
+      "name": "Don't install unknown files",
+      "summary": "Level 2 — .apk files sent in chat are Android apps, not photos. They can steal your SMS and bank OTP codes."
+    },
+    {
+      "id": "no-upfront-fee",
+      "name": "No upfront fees",
+      "summary": "Level 3 — Real employers never charge fees to apply, interview, train, or get hired — especially to a personal account."
+    }
   ],
   "sources": [
-    {"title": "TODO: source title, e.g. OJK consumer protection page", "url": "TODO"},
-    {"title": "TODO: book or article", "url": "TODO"}
+    {
+      "title": "Indonesia Anti-Scam Centre (IASC) — OJK",
+      "url": "https://iasc.ojk.go.id/"
+    },
+    {
+      "title": "Phishing & Suspicious Messages Guidance — UK NCSC",
+      "url": "https://www.ncsc.gov.uk/collection/phishing-scams"
+    }
   ]
 }
