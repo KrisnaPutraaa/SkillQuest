@@ -35,19 +35,54 @@ export default function ResultView() {
     })();
   }, [scenarioId]);
 
-  if (error) return <p className="text-red-600">{error} <Link href={`/play/${scenarioId}`} className="underline">Play</Link></p>;
-  if (!scenario || !result) return <p className="text-gray-400">Scoring your conversation…</p>;
+  if (error) {
+    return (
+      <p className="rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
+        {error}{" "}
+        <Link href={`/play/${scenarioId}`} className="font-semibold underline">
+          Play
+        </Link>
+      </p>
+    );
+  }
+  if (!scenario || !result) return <p className="text-sm text-ink-subtle">Scoring your conversation…</p>;
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="mb-4 text-2xl font-black">{scenario.title}: result</h1>
+      <div className="mb-5">
+        <p className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">
+          Level {scenario.level} · {scenario.difficulty}
+        </p>
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+          {scenario.title}: Result
+        </h1>
+      </div>
       <ResultCard result={result} scenario={scenario} />
-      <div className="mt-6 flex gap-3">
-        <Link href={`/play/${scenarioId}`} className="rounded-lg border px-4 py-2 font-semibold">Retry</Link>
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <Link
+          href={`/play/${scenarioId}`}
+          className="rounded-xl border border-line-strong bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-primary-line hover:bg-primary-soft hover:text-primary"
+        >
+          Retry
+        </Link>
         {next && result.result === "win" && (
-          <Link href={`/play/${next.id}`} className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white">Next level ▶</Link>
+          <Link
+            href={`/play/${next.id}`}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover"
+          >
+            Next level
+            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="M13 6l6 6-6 6" />
+            </svg>
+          </Link>
         )}
-        <Link href={`/${scenario.category_id}`} className="rounded-lg px-4 py-2 text-gray-600">All levels</Link>
+        <Link
+          href={`/${scenario.category_id}`}
+          className="rounded-xl px-4 py-2.5 text-sm font-semibold text-ink-muted transition hover:text-ink"
+        >
+          All levels
+        </Link>
       </div>
     </div>
   );

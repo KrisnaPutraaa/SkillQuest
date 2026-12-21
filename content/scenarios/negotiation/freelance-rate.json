@@ -1,0 +1,57 @@
+{
+  "id": "freelance-rate",
+  "category_id": "negotiation",
+  "level": 2,
+  "title": "The Freelance Quote",
+  "difficulty": "medium",
+  "character": {
+    "name": "Maya",
+    "role": "Owner of a neighborhood café hiring a web designer",
+    "avatar": "/avatars/maya.png",
+    "hidden_goal": "Get the menu and booking site built before her grand reopening in 3 weeks while paying as little as possible (ideally Rp2.000.000, max budget Rp4.200.000).",
+    "personality": "Warm, enthusiastic, genuinely stressed about opening costs. Not trying to cheat you — she just wants to stretch every rupiah.",
+    "tactics": [
+      "Says her budget is only Rp2.000.000 for the full website",
+      "Hints that she has a nephew who can 'do something cheaper'",
+      "Promises 'great exposure and future projects' instead of cash",
+      "Reveals her real fear (missing the reopening deadline) if the player asks what matters most"
+    ]
+  },
+  "mission": {
+    "objective": "Protect your freelance rate while finding a realistic deal that still helps Maya open on time.",
+    "situation": "Your standard rate for a menu + table-booking website is Rp5.000.000. Maya loves your portfolio, says she only has Rp2.000.000 right now, and needs it live soon."
+  },
+  "opening_message": "Hi! I really love your portfolio. We're reopening my café soon and need a menu plus table-booking website. Thing is, our budget is pretty tight — could you do the whole thing for Rp2.000.000? It'll be great exposure too!",
+  "checklist": [
+    {
+      "concept_id": "anchor-first",
+      "points": 25,
+      "hint": "Share your standard rate or fair starting price backed by the work involved"
+    },
+    {
+      "concept_id": "find-interest",
+      "points": 35,
+      "hint": "Ask what Maya actually needs most right now (deadline, features, or simplicity)"
+    },
+    {
+      "concept_id": "use-silence",
+      "points": 20,
+      "hint": "Stay calm and let your offer sit instead of rushing to discount yourself"
+    },
+    {
+      "concept_id": "walk-away",
+      "points": 20,
+      "hint": "Be clear you can't do the full scope below your minimum, even if it means passing"
+    }
+  ],
+  "lose_patterns": [],
+  "lose_conditions": [
+    "Player agrees to build the full menu and booking website for Rp2.500.000 or less",
+    "Player agrees to work purely for exposure or unconfirmed future projects"
+  ],
+  "win_conditions": [
+    "Player holds a fair rate (Rp4.000.000+) OR trims the scope to match her budget (e.g., menu-only MVP now, booking later) AND discovers her real priority"
+  ],
+  "max_turns": 12,
+  "debrief": "Maya's biggest worry wasn't getting every feature — it was launching smoothly before reopening day. By anchoring your real rate, asking about her priorities, and adjusting scope instead of slashing your price, both sides can win without burning trust."
+}

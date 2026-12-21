@@ -1,14 +1,22 @@
 // The "Safety" / "Deal" bar on the Game screen. value: 0-100.
 export default function Meter({ label, value }: { label: string; value: number }) {
-  const color = value >= 60 ? "bg-green-500" : value >= 30 ? "bg-yellow-400" : "bg-red-500";
+  const clamped = Math.max(0, Math.min(100, Math.round(value)));
+  const barColor =
+    clamped >= 60 ? "bg-primary" : clamped >= 30 ? "bg-accent-fill" : "bg-danger-fill";
+  const textColor =
+    clamped >= 60 ? "text-primary" : clamped >= 30 ? "text-accent" : "text-danger";
+
   return (
-    <div>
-      <div className="flex justify-between text-sm font-semibold">
-        <span>{label}</span>
-        <span>{value}</span>
+    <div className="rounded-xl border border-line bg-surface-muted/60 p-3.5">
+      <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide">
+        <span className="text-ink-subtle">{label}</span>
+        <span className={`font-mono text-sm font-bold tabular-nums ${textColor}`}>{clamped}/100</span>
       </div>
-      <div className="mt-1 h-3 w-full rounded-full bg-gray-200">
-        <div className={`h-3 rounded-full transition-all ${color}`} style={{ width: `${value}%` }} />
+      <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-line">
+        <div
+          className={`h-full rounded-full transition-all duration-300 ${barColor}`}
+          style={{ width: `${clamped}%` }}
+        />
       </div>
     </div>
   );

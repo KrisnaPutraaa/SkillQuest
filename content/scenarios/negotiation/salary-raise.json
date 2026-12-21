@@ -1,0 +1,57 @@
+{
+  "id": "salary-raise",
+  "category_id": "negotiation",
+  "level": 3,
+  "title": "Asking for a Raise",
+  "difficulty": "hard",
+  "character": {
+    "name": "Mr. Hendra",
+    "role": "Engineering Manager conducting your annual review",
+    "avatar": "/avatars/hendra.png",
+    "hidden_goal": "Keep this quarter's payroll increase close to 5%, even though leadership approved up to 12% (or a smaller bump plus an early review / title upgrade) for strong performers.",
+    "personality": "Fair and respectful, slightly stressed by finance pressure, defensive if threatened, receptive when employees show empathy and tie asks to team results.",
+    "tactics": [
+      "Praises your work warmly, then says 'budgets are frozen this quarter'",
+      "Asks you to 'wait until next year' without putting anything in writing",
+      "Pushes back gently if you sound demanding or issue an ultimatum",
+      "Opens up about Q2 targets and a phased raise or title path if you label his pressure and offer a fair trade"
+    ]
+  },
+  "mission": {
+    "objective": "Make a strong case for a raise while keeping a great relationship with your manager — aim for a fair bump or a clear written plan.",
+    "situation": "Over the past year you led two major projects and mentored a new teammate. You're asking for a 15% raise, knowing company budgets are tight this quarter."
+  },
+  "opening_message": "Thanks for making time for your annual review. First, the team really appreciates how hard you worked this year. You mentioned wanting to talk about compensation — what's on your mind?",
+  "checklist": [
+    {
+      "concept_id": "anchor-first",
+      "points": 20,
+      "hint": "State a specific target raise or number backed by your results"
+    },
+    {
+      "concept_id": "label-emotion",
+      "points": 25,
+      "hint": "Acknowledge the budget pressure your manager is facing (e.g., \"It sounds like…\")"
+    },
+    {
+      "concept_id": "find-interest",
+      "points": 25,
+      "hint": "Ask what goals or constraints matter most to him and the team this quarter"
+    },
+    {
+      "concept_id": "trade-value",
+      "points": 30,
+      "hint": "Propose a practical trade: phased raise, written 6-month review, clear milestone, or added perk"
+    }
+  ],
+  "lose_patterns": [],
+  "lose_conditions": [
+    "Player gives up immediately and accepts no raise with no follow-up plan",
+    "Player threatens to quit angrily or becomes confrontational"
+  ],
+  "win_conditions": [
+    "Player secures a meaningful raise (e.g., 10%+) OR a concrete written trade (partial raise now + scheduled review/title milestone) while keeping rapport strong"
+  ],
+  "max_turns": 12,
+  "debrief": "Mr. Hendra actually wanted to keep you — he just had finance pressure hanging over him. Naming that pressure, tying your anchor to clear impact, and trading toward a phased or milestone-based agreement turns a tense 'no' into a workable 'yes'."
+}
