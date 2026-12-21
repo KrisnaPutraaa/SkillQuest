@@ -78,7 +78,7 @@ We split the work between two AI coding agents with a shared JSON contract as th
 
 ## Team
 - Krisna Putra ([@KrisnaPutraaa](https://github.com/KrisnaPutraaa)): backend + AI
-- Eren: UI + content
+- Bipin Jaiswal([@BipinJaiss](https://github.com/Bipin-Jaiss00)) : UI + content
 
 ## Credits
 Playbook concepts are summarized in our own words from the sources listed in each `content/playbooks/*.json` file.
