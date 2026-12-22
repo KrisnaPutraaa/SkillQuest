@@ -1,34 +1,27 @@
 @import "tailwindcss";
 
-/* SkillQuest theme tokens: warm off-white canvas + emerald & amber accents */
+/* SkillQuest theme: white paper, black ink, one yellow for the brand,
+   and one flat colour per category (set with data-category, see below). */
 @theme inline {
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-sans: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
 
-  --color-canvas: #faf8f3;
-  --color-surface: #ffffff;
-  --color-surface-muted: #f3efe6;
-  --color-line: #e5dfd2;
-  --color-line-strong: #d4cbb8;
+  --color-paper: #ffffff;
+  --color-ink: #17130e;
+  --color-ink-muted: #5a544c;
+  --color-line: #d9d5cf;
+  --color-bubble: #eeece8;
+  --color-brand: #ffcb2e;
+  --color-cat: var(--cat);
+}
 
-  --color-ink: #1c1917;
-  --color-ink-muted: #57534e;
-  --color-ink-subtle: #78716c;
-
-  --color-primary: #047857;
-  --color-primary-hover: #065f46;
-  --color-primary-soft: #ecfdf5;
-  --color-primary-line: #a7f3d0;
-
-  --color-accent: #b45309;
-  --color-accent-fill: #d97706;
-  --color-accent-soft: #fffbeb;
-  --color-accent-line: #fde68a;
-
-  --color-danger: #b91c1c;
-  --color-danger-fill: #dc2626;
-  --color-danger-soft: #fef2f2;
-  --color-danger-line: #fecaca;
+:root {
+  --cat: #17130e;
+}
+[data-category="scam-defense"] {
+  --cat: #c93222;
+}
+[data-category="negotiation"] {
+  --cat: #2747c4;
 }
 
 @layer base {
@@ -37,8 +30,48 @@
   }
 
   body {
-    background-color: var(--color-canvas);
+    background-color: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
+  }
+
+  h1, h2 {
+    font-weight: 800;
+    font-stretch: 78%;
+    line-height: 0.98;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 4vw, 2.5rem);
+  }
+
+  .btn {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--color-ink);
+    padding-inline: 1.125rem;
+    font-weight: 700;
+  }
+  .btn:hover:not(:disabled) {
+    background-color: var(--color-brand);
+    color: var(--color-ink);
+  }
+  .btn-solid {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
   }
 }
