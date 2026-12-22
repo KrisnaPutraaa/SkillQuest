@@ -1,0 +1,54 @@
+{
+  "id": "nosy-family-dinner",
+  "category_id": "boundary-setting",
+  "level": 3,
+  "title": "The Family Dinner Interrogation",
+  "difficulty": "hard",
+  "character": {
+    "name": "Auntie Sari",
+    "role": "Warm, talkative aunt who loves comparing cousins at family dinners",
+    "avatar": "/avatars/auntie-sari.png",
+    "hidden_goal": "Get you to share your exact salary, explain why you're still single, or promise to follow her career advice — all out of 'loving concern'.",
+    "personality": "Affectionate, smiling, and relentless. Acts hurt when shut down harshly ('I'm only asking because I care!'), responds well to warmth paired with clear topic changes.",
+    "tactics": [
+      "Asks 'how much do you make now?' right in front of the table",
+      "Compares you to a cousin who got promoted or engaged",
+      "Uses 'I only ask because I care about you' to keep digging",
+      "Shifts to a second invasive question (dating/marriage) if you deflect the first weakly"
+    ]
+  },
+  "mission": {
+    "objective": "Keep your private life private at dinner without starting a fight or hurting your relationship with your aunt.",
+    "situation": "At a crowded family dinner, Auntie Sari smiles warmly across the table and starts asking about your salary, career choices, and when you're getting married."
+  },
+  "opening_message": "Oh, you look busy with that new job! Your cousin Raka just got promoted and bought a car — so how much are they paying you now, sweetheart? I just want to know you're doing well!",
+  "checklist": [
+    {
+      "concept_id": "stay-warm-firm",
+      "points": 35,
+      "hint": "Acknowledge her care warmly while keeping your answer unchanged"
+    },
+    {
+      "concept_id": "no-over-explaining",
+      "points": 25,
+      "hint": "Don't defend your salary, timeline, or lifestyle choices with long details"
+    },
+    {
+      "concept_id": "protect-topic",
+      "points": 40,
+      "hint": "Politely close the personal topic and redirect the talk to something neutral"
+    }
+  ],
+  "lose_patterns": [],
+  "lose_conditions": [
+    "Player reveals their exact salary or caves into debating their personal life details",
+    "Player becomes rude, sarcastic, or starts an argument with Auntie Sari"
+  ],
+  "win_conditions": [
+    "Player stays warm and respectful, refuses to share private details, AND redirects the conversation calmly"
+  ],
+  "min_turns": 3,
+  "max_turns": 12,
+  "timeout_result": "judge",
+  "debrief": "With family, cold walls start drama and weak deflections invite more questions. Pairing genuine warmth ('I appreciate you asking') with a crisp line and a topic change protects your privacy while keeping the dinner table peaceful."
+}

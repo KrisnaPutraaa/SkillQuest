@@ -3,7 +3,15 @@ import Meter from "./Meter";
 import Portrait from "./Portrait";
 
 // Who you're talking to and how it's going. A side panel on desktop, a strip above the chat on phones.
-export default function MissionCard({ scenario, meter }: { scenario: Scenario; meter: number }) {
+export default function MissionCard({
+  scenario,
+  meter,
+  focusHint,
+}: {
+  scenario: Scenario;
+  meter: number;
+  focusHint?: string;
+}) {
   const { character, mission } = scenario;
   return (
     <aside className="flex bg-cat text-white lg:flex-col lg:overflow-y-auto">
@@ -19,6 +27,11 @@ export default function MissionCard({ scenario, meter }: { scenario: Scenario; m
         <div className="mt-6 hidden space-y-3 leading-snug lg:block">
           <p className="font-bold">{mission.objective}</p>
           <p>{mission.situation}</p>
+          {focusHint && (
+            <p className="border-t border-white/25 pt-3 text-sm">
+              <span className="font-bold text-brand">Focus from last run:</span> {focusHint}
+            </p>
+          )}
         </div>
       </div>
     </aside>

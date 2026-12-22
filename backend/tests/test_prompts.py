@@ -75,5 +75,16 @@ def test_judge_prompt_requires_quotes_for_every_item():
     system = prompts.judge_system(scenario, playbook)
 
     assert "word-for-word" in system.lower()
+    assert "match the player's language" in system.lower()
+    assert '"key_moments"' in system
+    assert '"summary"' in system
     for item in scenario["checklist"]:
         assert item["concept_id"] in system
+
+
+def test_transcript_numbers_every_turn():
+    history = [
+        {"role": "character", "text": "Hello"},
+        {"role": "player", "text": "Hi there"},
+    ]
+    assert prompts.transcript(history, "Rina") == "[0] RINA: Hello\n[1] PLAYER: Hi there"

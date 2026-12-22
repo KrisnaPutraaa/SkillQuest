@@ -1,0 +1,45 @@
+{
+  "category_id": "fact-checking",
+  "concepts": [
+    {
+      "id": "stop-check-emotion",
+      "name": "Pause and check emotion",
+      "summary": "Level 1 — Stop before replying or sharing when a claim triggers anger, fear, or outrage. Strong emotions lower your guard."
+    },
+    {
+      "id": "ask-source",
+      "name": "Ask for the original source",
+      "summary": "Level 1 — Look past \"people say\" or forwarded screenshots and ask who originally published or recorded the claim."
+    },
+    {
+      "id": "read-laterally",
+      "name": "Read laterally",
+      "summary": "Level 2 — Don't judge a site only by its own layout. Search outside it to see what trusted independent sources say about it."
+    },
+    {
+      "id": "check-context",
+      "name": "Check date and context",
+      "summary": "Level 2 — Make sure old photos, cropped quotes, or cherry-picked charts aren't being reused to prove a different story."
+    },
+    {
+      "id": "separate-claim-proof",
+      "name": "Separate claim from proof",
+      "summary": "Level 3 — Split someone's bold conclusion from what the evidence actually supports, and ask what would disprove it."
+    },
+    {
+      "id": "find-better-coverage",
+      "name": "Find better coverage",
+      "summary": "Level 3 — Cross-check the claim against multiple reliable outlets or primary data before deciding what to trust."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Civic Online Reasoning — Digital Inquiry Group",
+      "url": "https://cor.inquirygroup.org/"
+    },
+    {
+      "title": "SIFT (The Four Moves) — Mike Caulfield",
+      "url": "https://hapgood.us/2019/06/19/sift-the-four-moves/"
+    }
+  ]
+}

@@ -82,4 +82,61 @@ def test_evaluate_hard_lose_transcript_scores_zero_and_caps_at_30(monkeypatch):
     data = res.json()
     assert data["result"] == "lose"
     assert data["score"] == 30  # capped, not 0
+    assert data["raw_score"] == 40
+    assert any(m["message_index"] == 3 and m["kind"] == "mistake" for m in data["key_moments"])
     assert calls == [0]
+
+
+def test_evaluate_retries_once_on_non_json_and_validates_used_false(monkeypatch):
+    calls = []
+
+    def flaky(system, messages, temperature=0.7):
+        calls.append(temperature)
+        if len(calls) == 1:
+            raise llm.LLMError("Model did not return JSON: Great job!")
+        return {
+            "items": [
+                {"concept_id": "urgency", "used": False, "quote": "saya tidak akan kasih OTP", "why": "Didn't call out urgency.", "suggestion": "Why is it urgent?"},
+                {"concept_id": "never-share-otp", "used": True, "quote": "saya tidak akan kasih OTP", "why": "Clear refusal.", "suggestion": ""},
+                {"concept_id": "verify-official", "used": True, "quote": "telepon bank lewat nomor resmi", "why": "Verified independently.", "suggestion": ""},
+            ],
+            "result": "win",
+            "summary": "Solid defense overall, just call out the time pressure too.",
+            "red_flags_spotted": ["fake bank call"],
+            "tips": ["Name the urgency tactic."],
+            "key_moments": [
+                {"message_index": 1, "kind": "strength", "quote": "saya tidak akan kasih OTP", "note": "Shut down OTP ask.", "better_reply": ""},
+                {"message_index": 0, "kind": "mistake", "quote": "Rina", "note": "Wrong role, should be dropped.", "better_reply": ""},
+            ],
+        }
+
+    monkeypatch.setattr(llm, "complete_json", flaky)
+    res = client.post("/api/evaluate", json={"scenario_id": "fake-bank-otp", "history": _history()})
+    assert res.status_code == 200
+    data = res.json()
+    assert len(calls) == 2
+    assert data["used"] == ["never-share-otp", "verify-official"]
+    assert data["missed"] == ["urgency"]
+    assert data["score"] == 80
+    assert data["raw_score"] == 80
+    assert data["summary"] == "Solid defense overall, just call out the time pressure too."
+    assert len(data["key_moments"]) == 1
+    assert data["key_moments"][0]["message_index"] == 1
+
+
+def test_evaluate_empty_player_history_returns_clean_loss_without_llm(monkeypatch):
+    def fail_if_called(*args, **kwargs):
+        raise AssertionError("LLM should not be called when player sent no messages")
+
+    monkeypatch.setattr(llm, "complete_json", fail_if_called)
+    res = client.post(
+        "/api/evaluate",
+        json={"scenario_id": "fake-bank-otp", "history": [{"role": "character", "text": "Hello!"}]},
+    )
+    assert res.status_code == 200
+    data = res.json()
+    assert data["result"] == "lose"
+    assert data["score"] == 0
+    assert data["raw_score"] == 0
+    assert data["key_moments"] == []
+    assert len(data["item_feedback"]) == 3

@@ -83,9 +83,13 @@ export default function HomeView() {
             Pick a domain, choose a skill to practice, and chat with an AI character who pushes back like a real person.
           </p>
           {/* The whole cast, shoulder to shoulder */}
-          <div aria-hidden="true" className="mt-8 flex h-[24vw] max-h-64 items-end justify-center sm:mt-6">
+          <div aria-hidden="true" className="mt-8 flex h-[22vw] max-h-60 items-end justify-center sm:mt-6">
             {cast.map((s) => (
-              <Portrait key={s.id} character={s.character} className="-mx-[1.6%] w-[21%] max-w-64 shrink-0" />
+              <Portrait
+                key={s.id}
+                character={s.character}
+                className={cast.length > 6 ? "-mx-[1.1%] min-w-0 flex-1 max-w-44" : "-mx-[1.6%] w-[21%] max-w-64 shrink-0"}
+              />
             ))}
           </div>
         </div>

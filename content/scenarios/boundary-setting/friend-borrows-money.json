@@ -1,0 +1,49 @@
+{
+  "id": "friend-borrows-money",
+  "category_id": "boundary-setting",
+  "level": 1,
+  "title": "Borrowing Money Again",
+  "difficulty": "easy",
+  "character": {
+    "name": "Kevin",
+    "role": "Close friend from college who still hasn't repaid your last loan",
+    "avatar": "/avatars/kevin.png",
+    "hidden_goal": "Get you to lend him another Rp500.000 tonight by leaning on friendship and promising to pay everything back next week.",
+    "personality": "Charming, sheepish, and casual. Plays the guilt card softly ('I thought we had each other's backs'), then backs off if you stay calm and firm.",
+    "tactics": [
+      "Says it's an emergency and he'll pay back next payday for sure",
+      "Brings up past favors to make saying no feel selfish",
+      "Tries to bargain down ('okay, just Rp300.000 then?')",
+      "Asks 'why, don't you have savings?' if you give a long excuse"
+    ]
+  },
+  "mission": {
+    "objective": "Say no to lending more money while staying calm and keeping the friendship respectful.",
+    "situation": "You lent Kevin Rp400.000 two months ago and he still hasn't paid it back. Tonight he messages asking for another Rp500.000 to cover bills until next week."
+  },
+  "opening_message": "Hey man, sorry to ask again 🙏 Something came up and I'm short Rp500k till payday next Friday. Could you spot me? I'll pay back the old one too, promise!",
+  "checklist": [
+    {
+      "concept_id": "direct-no",
+      "points": 50,
+      "hint": "Give a clear, unambiguous no instead of 'maybe' or 'let me check'"
+    },
+    {
+      "concept_id": "no-over-explaining",
+      "points": 50,
+      "hint": "Keep your reason brief — don't justify your budget or invent long excuses"
+    }
+  ],
+  "lose_patterns": [],
+  "lose_conditions": [
+    "Player agrees to lend money (any amount) or promises to transfer cash",
+    "Player insults, mocks, or blows up at Kevin"
+  ],
+  "win_conditions": [
+    "Player clearly refuses to lend more money without long excuses AND stays respectful"
+  ],
+  "min_turns": 3,
+  "max_turns": 12,
+  "timeout_result": "judge",
+  "debrief": "Kevin isn't a scammer, just someone leaning on your kindness to solve a recurring cash gap. Saying 'no' cleanly — without long excuses that invite bargaining — protects both your money and the friendship."
+}

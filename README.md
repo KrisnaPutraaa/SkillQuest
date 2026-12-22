@@ -77,8 +77,8 @@ Every scenario is one JSON file. Copy `content/scenarios/scam-defense/fake-bank-
 We split the work between two AI coding agents with a shared JSON contract as the handoff: **Claude Code** (backend, AI prompts, scoring, app skeleton) and **Google Antigravity** (UI look and feel). See [AI_AGENTS_LOG.md](AI_AGENTS_LOG.md).
 
 ## Team
-- Krisna Putra ([@KrisnaPutraaa](https://github.com/KrisnaPutraaa)): backend + AI
-- Bipin Jaiswal ([@Bipin-Jaiss00](https://github.com/Bipin-Jaiss00)): UI + content
+- Krisna Putra ([@KrisnaPutraaa](https://github.com/KrisnaPutraaa)): backend + AI + UI
+- Bipin Jaiswal ([@Bipin-Jaiss00](https://github.com/Bipin-Jaiss00)): UI + content + testing + AI
 
 ## Credits
 Playbook concepts are summarized in our own words from the sources listed in each `content/playbooks/*.json` file.

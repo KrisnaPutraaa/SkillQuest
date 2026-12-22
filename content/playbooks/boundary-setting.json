@@ -1,0 +1,45 @@
+{
+  "category_id": "boundary-setting",
+  "concepts": [
+    {
+      "id": "direct-no",
+      "name": "Give a clear, direct no",
+      "summary": "Level 1 — Say no plainly (\"I can't do that\") instead of \"maybe later\" or \"I'll try\" when you really mean no."
+    },
+    {
+      "id": "no-over-explaining",
+      "name": "Skip long excuses",
+      "summary": "Level 1 — Keep your reason short and simple. Long excuses invite pushy people to debate or \"solve\" your reason."
+    },
+    {
+      "id": "broken-record",
+      "name": "Repeat calmly (broken record)",
+      "summary": "Level 2 — When someone pushes again, repeat the same boundary calmly in steady words without raising your voice or caving."
+    },
+    {
+      "id": "offer-alternative",
+      "name": "Offer a workable alternative",
+      "summary": "Level 2 — Refuse what doesn't work, then suggest what you *can* actually do (like Monday morning or a smaller favor)."
+    },
+    {
+      "id": "stay-warm-firm",
+      "name": "Stay warm, yet firm",
+      "summary": "Level 3 — Show care for the person and their feelings without changing your answer to stop the awkwardness."
+    },
+    {
+      "id": "protect-topic",
+      "name": "Protect the topic",
+      "summary": "Level 3 — When guilt trips or personal questions keep coming, close that topic politely and steer the talk somewhere neutral."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Improving Assertiveness Self-Help Resources — Centre for Clinical Interventions",
+      "url": "https://www.cci.health.wa.gov.au/Resources/Looking-After-Yourself/Assertiveness"
+    },
+    {
+      "title": "Assertiveness - An Introduction — SkillsYouNeed",
+      "url": "https://www.skillsyouneed.com/ps/assertiveness.html"
+    }
+  ]
+}

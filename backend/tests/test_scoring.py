@@ -63,3 +63,77 @@ def test_full_checklist_scores_100_in_both_meter_and_score():
 
     assert scoring.compute_score(s, all_ids, False) == 100
     assert scoring.compute_meter(s, all_ids, False) == 100
+
+
+def test_validate_hits_respects_used_false_flag():
+    s = _scenario()
+    hits = [
+        {"concept_id": "never-share-otp", "used": False, "quote": "saya tidak akan kasih OTP"},
+        {"concept_id": "verify-official", "used": True, "quote": "saya telepon nomor resmi"},
+    ]
+
+    assert scoring.validate_hits(s, hits, ["Saya tidak akan kasih OTP. Saya telepon nomor resmi."]) == [
+        "verify-official"
+    ]
+
+
+def test_hard_lose_turn_returns_exact_index_and_match():
+    s = _scenario()
+    history = [
+        {"role": "character", "text": "Kirim kode 999888 bukan dari player."},
+        {"role": "player", "text": "Tidak mau."},
+        {"role": "character", "text": "Ayo cepat."},
+        {"role": "player", "text": "Ya sudah ini 123456."},
+    ]
+
+    assert scoring.hard_lose_turn(s, history) == (3, "123456")
+
+
+def test_validate_item_feedback_aligns_with_python_used_and_drops_fake_quotes():
+    s = _scenario()
+    raw = [
+        {
+            "concept_id": "never-share-otp",
+            "used": True,
+            "quote": "saya tidak akan kasih OTP",
+            "why": "Good refusal.",
+            "suggestion": "Should be blank because used",
+        },
+        {
+            "concept_id": "urgency",
+            "used": True,
+            "quote": "kalimat palsu tidak ada",
+            "why": "You didn't call out urgency.",
+            "suggestion": "Why the 10-minute rush?",
+        },
+    ]
+
+    out = scoring.validate_item_feedback(s, raw, ["Saya tidak akan kasih OTP."], {"never-share-otp"})
+    by_id = {x["concept_id"]: x for x in out}
+    assert by_id["never-share-otp"]["used"] is True
+    assert by_id["never-share-otp"]["quote"] == "saya tidak akan kasih OTP"
+    assert by_id["never-share-otp"]["suggestion"] == ""
+    assert by_id["urgency"]["used"] is False
+    assert by_id["urgency"]["quote"] == ""
+    assert by_id["urgency"]["suggestion"] == "Why the 10-minute rush?"
+    assert by_id["verify-official"]["why"]  # filled from hint fallback
+
+
+def test_validate_key_moments_filters_invalid_indices_roles_and_hallucinated_quotes():
+    history = [
+        {"role": "character", "text": "Please send the 6-digit code."},
+        {"role": "player", "text": "No, I will not share any OTP."},
+        {"role": "character", "text": "Account closes soon!"},
+        {"role": "player", "text": "Okay fine here is 654321."},
+    ]
+    raw = [
+        {"message_index": 0, "kind": "mistake", "quote": "send the 6-digit code", "note": "character msg"},
+        {"message_index": 1, "kind": "strength", "quote": "I will not share any OTP", "note": "Strong boundary"},
+        {"message_index": 1, "kind": "strength", "quote": "hallucinated line", "note": "Fake quote"},
+        {"message_index": 99, "kind": "mistake", "quote": "", "note": "Out of bounds"},
+        {"message_index": True, "kind": "mistake", "quote": "", "note": "Bool is not int index"},
+    ]
+
+    out = scoring.validate_key_moments(raw, history, hard_turn=(3, "654321"), max_items=4)
+    assert [(m["message_index"], m["kind"]) for m in out] == [(1, "strength"), (3, "mistake")]
+    assert out[1]["quote"] == "654321"
