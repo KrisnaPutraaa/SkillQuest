@@ -1,5 +1,112 @@
 [
-  {"id": "scam-defense", "name": "Scam Defense", "icon": "shield", "description": "Spot and shut down scammers before they get your money.", "meter_label": "Safety", "status": "live"},
-  {"id": "negotiation", "name": "Negotiation", "icon": "handshake", "description": "Get a better deal without burning the relationship.", "meter_label": "Deal", "status": "live"},
-  {"id": "persuasion", "name": "Persuasion", "icon": "megaphone", "description": "Coming soon", "status": "coming_soon"}
+  {
+    "id": "scam-defense",
+    "domain": "everyday-money",
+    "domain_name": "Everyday Life & Money",
+    "name": "Scam Defense",
+    "icon": "shield",
+    "description": "Spot and shut down scammers before they get your money.",
+    "meter_label": "Safety",
+    "status": "live"
+  },
+  {
+    "id": "smart-buying",
+    "domain": "everyday-money",
+    "domain_name": "Everyday Life & Money",
+    "name": "Smart Buying & Upsell Defense",
+    "icon": "tag",
+    "description": "Pause before buying, spot scarcity tricks, and decline pushy add-ons.",
+    "meter_label": "Budget",
+    "status": "coming_soon"
+  },
+  {
+    "id": "rental-housing",
+    "domain": "everyday-money",
+    "domain_name": "Everyday Life & Money",
+    "name": "Rental & Housing",
+    "icon": "home",
+    "description": "Negotiate leases, protect deposits, and get agreements in writing.",
+    "meter_label": "Fairness",
+    "status": "coming_soon"
+  },
+  {
+    "id": "negotiation",
+    "domain": "career-workplace",
+    "domain_name": "Career & Workplace",
+    "name": "Negotiation",
+    "icon": "handshake",
+    "description": "Get a better deal without burning the relationship.",
+    "meter_label": "Deal",
+    "status": "live"
+  },
+  {
+    "id": "job-interviews",
+    "domain": "career-workplace",
+    "domain_name": "Career & Workplace",
+    "name": "Job Interviews",
+    "icon": "briefcase",
+    "description": "Answer tough behavioral questions clearly and show your impact.",
+    "meter_label": "Confidence",
+    "status": "coming_soon"
+  },
+  {
+    "id": "managing-up",
+    "domain": "career-workplace",
+    "domain_name": "Career & Workplace",
+    "name": "Managing Up & Pushback",
+    "icon": "compass",
+    "description": "Set realistic timelines, show trade-offs, and push back professionally.",
+    "meter_label": "Clarity",
+    "status": "coming_soon"
+  },
+  {
+    "id": "networking-outreach",
+    "domain": "career-workplace",
+    "domain_name": "Career & Workplace",
+    "name": "Networking & Cold Outreach",
+    "icon": "mail",
+    "description": "Write short, thoughtful outreach that actually earns a reply.",
+    "meter_label": "Rapport",
+    "status": "coming_soon"
+  },
+  {
+    "id": "deepfake-verification",
+    "domain": "tech-safety",
+    "domain_name": "Tech, Safety & Digital",
+    "name": "AI & Deepfake Verification",
+    "icon": "scan",
+    "description": "Verify suspicious voice notes, cloned calls, and viral hoaxes before reacting.",
+    "meter_label": "Truth",
+    "status": "coming_soon"
+  },
+  {
+    "id": "fact-checking",
+    "domain": "tech-safety",
+    "domain_name": "Tech, Safety & Digital",
+    "name": "Fact-Checking & Debate",
+    "icon": "search",
+    "description": "Check sources, separate claims from proof, and handle misleading stats calmly.",
+    "meter_label": "Credibility",
+    "status": "coming_soon"
+  },
+  {
+    "id": "boundary-setting",
+    "domain": "communication-growth",
+    "domain_name": "Communication & Growth",
+    "name": "Boundary Setting",
+    "icon": "hand",
+    "description": "Say no clearly and politely without guilt or over-explaining.",
+    "meter_label": "Respect",
+    "status": "coming_soon"
+  },
+  {
+    "id": "active-listening",
+    "domain": "communication-growth",
+    "domain_name": "Communication & Growth",
+    "name": "Active Listening & Empathy",
+    "icon": "heart",
+    "description": "Reflect feelings, ask open questions, and avoid rushing to fix.",
+    "meter_label": "Connection",
+    "status": "coming_soon"
+  }
 ]
