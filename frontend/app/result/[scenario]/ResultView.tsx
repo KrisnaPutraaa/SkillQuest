@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import Notice from "@/components/Notice";
 import ResultCard from "@/components/ResultCard";
 import { api, type ChatMessage, type EvaluateResponse, type Scenario, type ScenarioCard } from "@/lib/api";
 import { loadTranscript, saveResult } from "@/lib/progress";
@@ -37,50 +38,31 @@ export default function ResultView() {
 
   if (error) {
     return (
-      <p className="rounded-xl border border-danger-line bg-danger-soft px-4 py-3 text-sm text-danger">
-        {error}{" "}
-        <Link href={`/play/${scenarioId}`} className="font-semibold underline">
-          Play
-        </Link>
-      </p>
+      <div className="wrap py-10">
+        <Notice>
+          {error}{" "}
+          <Link href={`/play/${scenarioId}`} className="font-bold underline underline-offset-4">
+            Play this level
+          </Link>
+        </Notice>
+      </div>
     );
   }
-  if (!scenario || !result) return <p className="text-sm text-ink-subtle">Scoring your conversation…</p>;
+  if (!scenario || !result) return <p className="wrap py-10 text-ink-muted">Going over your chat…</p>;
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <div className="mb-5">
-        <p className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">
-          Level {scenario.level} · {scenario.difficulty}
-        </p>
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-          {scenario.title}: Result
-        </h1>
-      </div>
+    <div data-category={scenario.category_id}>
       <ResultCard result={result} scenario={scenario} />
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        <Link
-          href={`/play/${scenarioId}`}
-          className="rounded-xl border border-line-strong bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-primary-line hover:bg-primary-soft hover:text-primary"
-        >
-          Retry
-        </Link>
+      <div className="wrap flex flex-wrap items-center gap-3 pb-14">
         {next && result.result === "win" && (
-          <Link
-            href={`/play/${next.id}`}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover"
-          >
-            Next level
-            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M5 12h14" />
-              <path d="M13 6l6 6-6 6" />
-            </svg>
+          <Link href={`/play/${next.id}`} className="btn btn-solid">
+            Next: {next.title}
           </Link>
         )}
-        <Link
-          href={`/${scenario.category_id}`}
-          className="rounded-xl px-4 py-2.5 text-sm font-semibold text-ink-muted transition hover:text-ink"
-        >
+        <Link href={`/play/${scenarioId}`} className="btn">
+          Play again
+        </Link>
+        <Link href={`/${scenario.category_id}`} className="px-2 py-3 underline underline-offset-4 hover:decoration-2">
           All levels
         </Link>
       </div>
