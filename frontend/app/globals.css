@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* SkillQuest theme: white paper, black ink, one yellow for the brand,
+/* Practice Before It's Real theme: white paper, black ink, one yellow for the brand,
    and one flat colour per category (set with data-category, see below). */
 @theme inline {
   --font-sans: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;

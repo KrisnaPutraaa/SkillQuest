@@ -1,6 +1,6 @@
 # AI Agents Log
 
-How we used multiple AI coding agents to build SkillQuest. Add a row after any meaningful agent session (Forge Hacks bonus prize: best use of multiple AI coding agents).
+How we used multiple AI coding agents to build Practice Before It's Real. Add a row after any meaningful agent session (Forge Hacks bonus prize: best use of multiple AI coding agents).
 
 **Agents**
 - **Claude Code** (Krisna): repo setup, FastAPI backend, LLM wrapper, prompts, scoring, frontend skeleton and data wiring.
@@ -27,3 +27,5 @@ How we used multiple AI coding agents to build SkillQuest. Add a row after any m
 | 22 Dec | Krisna | Claude Code | Restyle the whole frontend so it stops looking like a generic AI template | Character cut-outs as the main visual, one flat colour per category, Archivo type, plain-language copy, new favicon; `Portrait`, `Notice`, `lib/levels.ts` added. API and game logic unchanged | |
 | 24 Dec | Krisna | Claude Code | Reviewed Eren's domain + evaluation branch, fixed 3 bugs | Boundary Setting wins now count proof from earlier messages, clearer score-cap text on the result screen, null AI fields no longer show as "None", 2 new tests | |
 | 24 Dec | Krisna | Claude Code | Fixes from the first real Gemini run of all 9 scenarios | Backend detects the player's language and names it in both prompts (feedback came back in Indonesian for English chats); overloaded Gemini falls back to a second model, then Groq if a key is set; result page offers "Try again" and keeps the chat; new `test_llm.py` | |
+| 24 Dec | Krisna | Claude Code | Renamed the product from SkillQuest to Practice Before It's Real | App header, page title, API title, README and start script. Repo name and saved-progress key stay the same | |
+| 24 Dec | Krisna | Claude Code | README for the submission | Screenshots and architecture diagram in `docs/`, list of the 9 levels, scoring and test sections, all three agents credited | |
