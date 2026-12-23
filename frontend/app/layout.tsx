@@ -11,7 +11,7 @@ const archivo = Archivo({
 });
 
 export const metadata: Metadata = {
-  title: "SkillQuest",
+  title: "Practice Before It's Real",
   description: "Practice real-life skills by chatting with an AI character.",
 };
 
@@ -22,7 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <header className="bg-brand">
           <div className="wrap flex h-14 items-center">
             <Link href="/" className="text-xl font-extrabold [font-stretch:78%]">
-              SkillQuest
+              Practice Before It&rsquo;s Real
             </Link>
           </div>
         </header>

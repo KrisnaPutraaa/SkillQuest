@@ -1,4 +1,4 @@
-"""SkillQuest API. Stateless: the browser sends the whole chat history on every call.
+"""Practice Before It's Real API. Stateless: the browser sends the whole chat history on every call.
 
 Run:  uvicorn main:app --reload --port 8000   (docs at http://localhost:8000/docs)
 """
@@ -17,7 +17,7 @@ import llm  # noqa: E402
 import prompts  # noqa: E402
 import scoring  # noqa: E402
 
-app = FastAPI(title="SkillQuest API")
+app = FastAPI(title="Practice Before It's Real API")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")],
