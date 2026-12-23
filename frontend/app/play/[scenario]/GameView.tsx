@@ -7,7 +7,13 @@ import MissionCard from "@/components/MissionCard";
 import Notice from "@/components/Notice";
 import PlaybookChecklist from "@/components/PlaybookChecklist";
 import { api, type ChatMessage, type GameStatus, type Scenario } from "@/lib/api";
-import { saveTranscript } from "@/lib/progress";
+import { getProgress, saveTranscript } from "@/lib/progress";
+
+const END_MESSAGE: Record<Exclude<GameStatus, "ongoing">, string> = {
+  win: "You wrapped this one up. Ready for your score?",
+  lose: "That triggered a loss. See what happened and how to recover.",
+  ended: "Out of messages. Let the judge score how you did.",
+};
 
 export default function GameView() {
   const { scenario: scenarioId } = useParams<{ scenario: string }>();
@@ -19,6 +25,7 @@ export default function GameView() {
   const [status, setStatus] = useState<GameStatus>("ongoing");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [focusHint, setFocusHint] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     api
@@ -26,6 +33,13 @@ export default function GameView() {
       .then((s) => {
         setScenario(s);
         setMessages([{ role: "character", text: s.opening_message }]);
+        const lastMissed = getProgress()[scenarioId]?.lastMissed ?? [];
+        const missedNames = lastMissed
+          .map((id) => s.checklist.find((c) => c.concept_id === id)?.name)
+          .filter((name): name is string => Boolean(name));
+        if (missedNames.length > 0) {
+          setFocusHint(missedNames.slice(0, 2).join(", "));
+        }
       })
       .catch((e) => setError(String(e)));
   }, [scenarioId]);
@@ -48,7 +62,6 @@ export default function GameView() {
       setMeter(res.meter);
       setHits((prev) => new Set([...prev, ...res.checklist_hit]));
       setStatus(res.status);
-      if (res.status !== "ongoing") setTimeout(() => finish(next), 1500);
     } catch (e) {
       setError(String(e));
       setMessages(history); // let the player retry
@@ -72,7 +85,7 @@ export default function GameView() {
       data-category={scenario.category_id}
       className="lg:grid lg:h-[calc(100dvh-3.5rem)] lg:min-h-[32rem] lg:grid-cols-[19rem_minmax(0,1fr)_20rem] lg:grid-rows-[minmax(0,1fr)]"
     >
-      <MissionCard scenario={scenario} meter={meter} />
+      <MissionCard scenario={scenario} meter={meter} focusHint={focusHint} />
 
       <div className="flex min-h-0 min-w-0 flex-col [&>section]:flex-1">
         {error && <Notice>That message didn&apos;t go through. Try again. ({error})</Notice>}
@@ -83,6 +96,11 @@ export default function GameView() {
           </p>
           <p className="mt-2">{scenario.mission.situation}</p>
           <p className="mt-2 font-bold">{scenario.mission.objective}</p>
+          {focusHint && (
+            <p className="mt-2 border-t pt-2 text-sm">
+              <span className="font-bold">Focus from last run:</span> {focusHint}
+            </p>
+          )}
         </details>
         <ChatBox
           messages={messages}
@@ -93,6 +111,14 @@ export default function GameView() {
           disabled={status !== "ongoing"}
           maxTurns={scenario.max_turns}
         />
+        {status !== "ongoing" && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-ink bg-brand px-4 py-3 sm:px-6">
+            <p className="font-bold leading-snug">{END_MESSAGE[status]}</p>
+            <button type="button" onClick={() => finish(messages)} className="btn btn-solid shrink-0">
+              See your score
+            </button>
+          </div>
+        )}
       </div>
 
       <aside className="border-t p-4 sm:p-6 lg:overflow-y-auto lg:border-t-0 lg:border-l">

@@ -1,7 +1,12 @@
 // Progress lives in the browser (localStorage). No login, no database.
 
 const KEY = "skillquest-progress";
-type Progress = Record<string, { bestScore: number; completed: boolean }>; // keyed by scenario id
+export type ProgressEntry = {
+  bestScore: number;
+  completed: boolean;
+  lastMissed?: string[];
+};
+type Progress = Record<string, ProgressEntry>; // keyed by scenario id
 
 export function getProgress(): Progress {
   if (typeof window === "undefined") return {};
@@ -12,10 +17,14 @@ export function getProgress(): Progress {
   }
 }
 
-export function saveResult(scenarioId: string, score: number, won: boolean) {
+export function saveResult(scenarioId: string, score: number, won: boolean, lastMissed?: string[]) {
   const all = getProgress();
   const prev = all[scenarioId] ?? { bestScore: 0, completed: false };
-  all[scenarioId] = { bestScore: Math.max(prev.bestScore, score), completed: prev.completed || won };
+  all[scenarioId] = {
+    bestScore: Math.max(prev.bestScore, score),
+    completed: prev.completed || won,
+    lastMissed: lastMissed ?? prev.lastMissed,
+  };
   localStorage.setItem(KEY, JSON.stringify(all));
 }
 
@@ -33,4 +42,30 @@ export function saveTranscript(scenarioId: string, history: unknown) {
 export function loadTranscript<T>(scenarioId: string): T | null {
   const raw = sessionStorage.getItem(`transcript-${scenarioId}`);
   return raw ? (JSON.parse(raw) as T) : null;
+}
+
+function transcriptKey(history: unknown): string {
+  return JSON.stringify(history);
+}
+
+export function saveCachedResult(scenarioId: string, history: unknown, result: unknown) {
+  try {
+    sessionStorage.setItem(
+      `result-${scenarioId}`,
+      JSON.stringify({ key: transcriptKey(history), result })
+    );
+  } catch {
+    // Ignore storage quota errors cleanly.
+  }
+}
+
+export function loadCachedResult<T>(scenarioId: string, history: unknown): T | null {
+  try {
+    const raw = sessionStorage.getItem(`result-${scenarioId}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { key?: string; result?: T };
+    return parsed.key === transcriptKey(history) && parsed.result ? parsed.result : null;
+  } catch {
+    return null;
+  }
 }

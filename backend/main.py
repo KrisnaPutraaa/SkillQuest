@@ -50,14 +50,34 @@ class EvaluateRequest(BaseModel):
     history: list[Msg] = Field(max_length=60)
 
 
+class ItemFeedback(BaseModel):
+    concept_id: str
+    used: bool
+    quote: str = ""
+    why: str = ""
+    suggestion: str = ""
+
+
+class KeyMoment(BaseModel):
+    message_index: int
+    kind: Literal["strength", "mistake", "missed_opportunity"]
+    quote: str = ""
+    note: str
+    better_reply: str = ""
+
+
 class EvaluateResponse(BaseModel):
     result: Literal["win", "lose"]
     score: int
+    raw_score: int | None = None
+    summary: str = ""
     used: list[str]
     missed: list[str]
     red_flags_spotted: list[str]
     tips: list[str]
     debrief: str
+    item_feedback: list[ItemFeedback] = Field(default_factory=list)
+    key_moments: list[KeyMoment] = Field(default_factory=list)
 
 
 def _load(scenario_id: str) -> tuple[dict, dict]:
@@ -73,6 +93,16 @@ def _to_llm_messages(history: list[Msg]) -> list[dict]:
     for m in history:
         msgs.append({"role": "assistant" if m.role == "character" else "user", "content": m.text})
     return msgs
+
+
+def _complete_json_with_retry(system: str, messages: list[dict], temperature: float) -> dict:
+    try:
+        return llm.complete_json(system, messages, temperature=temperature)
+    except llm.LLMError as e:
+        # Gemini sometimes answers with plain chat text instead of the JSON envelope; ask once more.
+        if not str(e).startswith("Model did not return JSON"):
+            raise
+        return llm.complete_json(system, messages, temperature=temperature)
 
 
 @app.get("/api/health")
@@ -109,16 +139,10 @@ def chat(req: ChatRequest):
     player_msgs = [m.text for m in history if m.role == "player"]
     player_turns = len(player_msgs)
     can_win = player_turns >= s.get("min_turns", 1)
-    system = prompts.character_system(s, playbook, meter_label, can_win)
+    system = prompts.character_system(s, playbook, meter_label, can_win, scoring.player_language(player_msgs))
     llm_messages = _to_llm_messages(history)
     try:
-        try:
-            out = llm.complete_json(system, llm_messages, temperature=0.4)
-        except llm.LLMError as e:
-            # Gemini sometimes answers with plain chat text instead of the JSON envelope; ask once more.
-            if not str(e).startswith("Model did not return JSON"):
-                raise
-            out = llm.complete_json(system, llm_messages, temperature=0.4)
+        out = _complete_json_with_retry(system, llm_messages, temperature=0.4)
     except llm.LLMError as e:
         raise HTTPException(502, str(e))
 
@@ -127,12 +151,12 @@ def chat(req: ChatRequest):
     hits |= set(req.known_hits) & set(all_ids)  # keep items already proven earlier; meter never drops
 
     status = out.get("status") if out.get("status") in ("ongoing", "win", "lose") else "ongoing"
-    # A win must be backed by something the player actually said. A negotiation can close on a short "Deal!",
-    # so earlier evidence counts there; everywhere else the latest message itself must prove it.
-    if s["category_id"] == "negotiation":
-        win_proof = hits
-    else:
+    # A win must be backed by something the player actually said. In Scam Defense the latest message itself must
+    # prove it. Other talks can close on a short "Deal!" or "Thanks, see you Monday", so earlier evidence counts.
+    if s["category_id"] == "scam-defense":
         win_proof = scoring.validate_hits(s, out.get("checklist_hit", []), [req.message])
+    else:
+        win_proof = hits
     if status == "win" and not (can_win and win_proof):
         status = "ongoing"
     if status == "ongoing" and player_turns >= s.get("max_turns", 12):
@@ -149,27 +173,61 @@ def chat(req: ChatRequest):
 @app.post("/api/evaluate", response_model=EvaluateResponse)
 def evaluate(req: EvaluateRequest):
     s, playbook = _load(req.scenario_id)
-    player_msgs = [m.text for m in req.history if m.role == "player"]
-    lost_by_rule = scoring.hard_lose(s, player_msgs)
+    history_dicts = [m.model_dump() for m in req.history]
+    player_msgs = [m["text"] for m in history_dicts if m["role"] == "player"]
+    all_ids = [i["concept_id"] for i in s["checklist"]]
 
+    if not player_msgs:
+        return EvaluateResponse(
+            result="lose",
+            score=0,
+            raw_score=0,
+            summary="Send at least one reply before ending the chat to get personalized feedback.",
+            used=[],
+            missed=all_ids,
+            red_flags_spotted=[],
+            tips=["Start with a clear response using the first checklist hint."],
+            debrief=s.get("debrief", ""),
+            item_feedback=[ItemFeedback(**x) for x in scoring.validate_item_feedback(s, [], [], set())],
+            key_moments=[],
+        )
+
+    hard_turn = scoring.hard_lose_turn(s, history_dicts)
+    lost_by_rule = hard_turn is not None
+
+    # Judge the whole chat as one text, so a single stray message does not flip the feedback language.
+    language = scoring.player_language([" ".join(player_msgs)])
+    transcript = prompts.transcript(history_dicts, s["character"]["name"])
     try:
-        out = llm.complete_json(
-            prompts.judge_system(s, playbook),
-            [{"role": "user", "content": prompts.transcript([m.model_dump() for m in req.history], s["character"]["name"])}],
+        out = _complete_json_with_retry(
+            prompts.judge_system(s, playbook, language),
+            [{"role": "user", "content": f"{transcript}\n\n(End of transcript. Write all feedback in {language}.)"}],
             temperature=0,
         )
     except llm.LLMError as e:
         raise HTTPException(502, str(e))
 
-    all_ids = [i["concept_id"] for i in s["checklist"]]
-    used = set(scoring.validate_hits(s, out.get("items", []), player_msgs))
-    lost = lost_by_rule or out.get("result") == "lose" or not player_msgs
+    raw_items = out.get("items", []) if isinstance(out.get("items"), list) else []
+    raw_moments = out.get("key_moments", []) if isinstance(out.get("key_moments"), list) else []
+    used = set(scoring.validate_hits(s, raw_items, player_msgs))
+    lost = lost_by_rule or out.get("result") == "lose"
+    raw_score = scoring.compute_raw_score(s, used)
+    score = scoring.compute_score(s, used, lost)
+
     return EvaluateResponse(
         result="lose" if lost else "win",
-        score=scoring.compute_score(s, used, lost),
+        score=score,
+        raw_score=raw_score,
+        summary=scoring.as_text(out.get("summary")),
         used=[c for c in all_ids if c in used],
         missed=[c for c in all_ids if c not in used],
-        red_flags_spotted=[str(x) for x in out.get("red_flags_spotted", [])],
-        tips=[str(x) for x in out.get("tips", [])][:3],
+        red_flags_spotted=scoring.as_text_list(out.get("red_flags_spotted")),
+        tips=scoring.as_text_list(out.get("tips"))[:3],
         debrief=s.get("debrief", ""),
+        item_feedback=[
+            ItemFeedback(**x) for x in scoring.validate_item_feedback(s, raw_items, player_msgs, used)
+        ],
+        key_moments=[
+            KeyMoment(**x) for x in scoring.validate_key_moments(raw_moments, history_dicts, hard_turn)
+        ],
     )

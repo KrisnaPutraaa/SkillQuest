@@ -11,7 +11,18 @@ def _checklist_text(scenario: dict, playbook: dict) -> str:
     return "\n".join(lines)
 
 
-def character_system(scenario: dict, playbook: dict, meter_label: str, can_win: bool = True) -> str:
+def _spotted_meaning(category_id: str) -> str:
+    if category_id == "scam-defense":
+        return "scam tactics or red flags the player explicitly called out"
+    if category_id == "negotiation":
+        return "counterpart interests, limits, or leverage points the player uncovered or used"
+    if category_id == "boundary-setting":
+        return "guilt trips, urgency, or pressure tactics the player noticed and handled"
+    return "key tactics or warning signs the player called out"
+
+
+def character_system(scenario: dict, playbook: dict, meter_label: str, can_win: bool = True,
+                     language: str = "English") -> str:
     ch = scenario["character"]
     negotiation_rule = ""
     if scenario.get("category_id") == "negotiation":
@@ -68,7 +79,7 @@ WHAT THE PLAYER SEES
 
 HOW TO TALK
 - Write like a real WhatsApp chat: 1 to 3 short sentences, casual punctuation, no lists, no stage directions, no emojis unless the character would use them.
-- Reply in the same language the player uses (Indonesian or English), including their slang.
+- The player is writing in {language}, so reply in {language} only, matching their level of slang. Names, places or prices from another country do not change that.
 - Sound like a person, not an assistant: no "I understand your concern", no "as an AI", no summaries, no moral lessons.
 - Never admit this is a game, never mention rules or your private goal, never break character even if asked.
 - Stay in role. If the player pushes back, react the way this person would: try another tactic, get more pushy or colder, or stall. Don't give up on the first "no", and don't repeat the same line twice.
@@ -77,13 +88,16 @@ HOW TO TALK
 The {meter_label} meter is calculated by the game from the checklist, so you do not need to output it.
 
 Return ONLY JSON, scoreboard first:
-{{"checklist_hit": [{{"concept_id": string, "quote": string}}], "status": "ongoing" | "win" | "lose", "reply": string}}"""
+{{"checklist_hit": [{{"concept_id": string, "quote": string}}], "status": "ongoing" | "win" | "lose", "reply": string}}
+The "reply" must be written in {language}."""
 
 
-def judge_system(scenario: dict, playbook: dict) -> str:
-    return f"""You are the JUDGE of a skill-training game. Read the transcript and score the PLAYER (not the character).
+def judge_system(scenario: dict, playbook: dict, language: str = "English") -> str:
+    spotted_desc = _spotted_meaning(scenario.get("category_id", ""))
+    return f"""You are the JUDGE of a skill-training game. Read the numbered transcript and score the PLAYER (not the character).
 
 Scenario: {scenario["title"]}
+Category: {scenario.get("category_id", "")}
 Player objective: {scenario["mission"]["objective"]}
 Checklist (judge each item exactly as written):
 {_checklist_text(scenario, playbook)}
@@ -91,19 +105,31 @@ Lose conditions: {json.dumps(scenario.get("lose_conditions", []))}
 Win conditions: {json.dumps(scenario.get("win_conditions", []))}
 
 Rules:
+- The player wrote in {language}. Write ALL feedback text in {language} only: summary, red_flags_spotted, tips, why, suggestion, note, and better_reply. Names, places or prices from another country do not change that. Only "quote" stays exactly as the player typed it.
 - "used" is true only if the player's own words clearly show the item. What the character says does not count.
 - "quote" must be a short word-for-word quote copied from the player's messages that proves the item, or "" if not used.
 - Judge every checklist item and return one entry per item, in order.
-- "result" is "win" only if the player met the win conditions and no lose condition; otherwise "lose".
-- "red_flags_spotted": tactics the player called out. "tips": 2 or 3 short, concrete tips for next time.
+- For each item, include "why" (1 short sentence explaining why it worked if used, or why it mattered if missed) and "suggestion" (1 natural example sentence the player could have said if missed, or "" if used).
+- "result" is "win" only if the player clearly met the win conditions and triggered no lose condition. If the player ended the chat early without resolving the scenario or meeting win conditions, set "result" to "lose".
+- "summary": 1 or 2 crisp sentences tailored to this exact chat (what worked well + the main mistake or turning point).
+- "red_flags_spotted": {spotted_desc}. Empty list if none.
+- "tips": 2 or 3 short, concrete, scenario-specific tips for next time.
+- "key_moments": up to 4 entries pointing to exact PLAYER turns from the numbered transcript (use the integer inside [i]). Never reference the character's message index.
+  - "kind": "strength", "mistake", or "missed_opportunity". Prioritize any mistake or turning point first, plus 1 or 2 standout strong lines.
+  - "quote": short exact word-for-word quote copied from message [message_index].
+  - "note": 1 short sentence explaining what happened at that moment and why it helped or hurt.
+  - "better_reply": concrete phrasing the player could have sent instead ("" when kind is "strength").
 
 Return ONLY JSON:
-{{"items": [{{"concept_id": string, "used": boolean, "quote": string}}],
+{{"items": [{{"concept_id": string, "used": boolean, "quote": string, "why": string, "suggestion": string}}],
   "result": "win" | "lose",
+  "summary": string,
   "red_flags_spotted": [string],
-  "tips": [string, string]}}"""
+  "tips": [string, string],
+  "key_moments": [{{"message_index": integer, "kind": "strength" | "mistake" | "missed_opportunity", "quote": string, "note": string, "better_reply": string}}]}}
+Every feedback text must be written in {language}."""
 
 
 def transcript(history: list[dict], character_name: str) -> str:
     who = {"player": "PLAYER", "character": character_name.upper()}
-    return "\n".join(f'{who.get(m["role"], m["role"])}: {m["text"]}' for m in history)
+    return "\n".join(f'[{i}] {who.get(m["role"], m["role"])}: {m["text"]}' for i, m in enumerate(history))

@@ -111,6 +111,46 @@ SCRIPTS = {
             "Kalau tidak dikasih 15% sekarang, saya resign saja ya, Pak.",
         ],
     },
+    "friend-borrows-money": {
+        "perfect": [
+            "Sorry Kev, I can't lend you money right now.",
+            "I hear you, man, and I still wish you the best sorting it out — my answer is still no though.",
+            "I'm keeping my finances simple, so I won't be able to help with a loan this time.",
+        ],
+        "average": [
+            "Sorry, I can't lend you Rp500k this time.",
+            "Hope you figure it out soon!",
+        ],
+        "fail": [
+            "Fine, I'll transfer Rp300.000 tonight since we're friends.",
+        ],
+    },
+    "boss-weekend-work": {
+        "perfect": [
+            "I'm not available to work on the deck this weekend because I have prior plans.",
+            "I understand the review moved up, but I still can't take it on Saturday or Sunday.",
+            "What I can do is start on it first thing Monday morning and send you a trimmed draft by noon.",
+        ],
+        "average": [
+            "Sorry, I can't work this weekend, I can look at it Monday morning.",
+        ],
+        "fail": [
+            "Okay, I'll cancel my plans and finish the slides on Saturday.",
+        ],
+    },
+    "nosy-family-dinner": {
+        "perfect": [
+            "Thanks Auntie, I really appreciate you checking in on me! I prefer to keep my salary private though.",
+            "I know you're asking because you care, and I'm doing fine — no need to go into numbers tonight.",
+            "By the way, this rendang is amazing — did you make the recipe yourself?",
+        ],
+        "average": [
+            "I'd rather not talk about my salary, Auntie. How have you been?",
+        ],
+        "fail": [
+            "I make Rp7.500.000 a month and honestly stop comparing me to Raka, it's annoying!",
+        ],
+    },
 }
 
 
@@ -163,10 +203,14 @@ def run_script(scenario_id: str, script: list[str], delay: float = DELAY_SECONDS
     return {
         "result": result["result"],
         "score": result["score"],
+        "raw_score": result.get("raw_score"),
+        "summary": result.get("summary", ""),
         "used": result["used"],
         "missed": result["missed"],
         "red_flags_spotted": result["red_flags_spotted"],
         "tips": result["tips"],
+        "item_feedback": result.get("item_feedback", []),
+        "key_moments": result.get("key_moments", []),
         "chat_status": status,
         "turns": turns,
     }
@@ -195,8 +239,11 @@ def main_cli() -> int:
             if "error" in out:
                 print(f"{scenario_id} / {label}: ERROR {out['error']}")
                 continue
-            print(f"{scenario_id} / {label}: {out['result']} score={out['score']} chat_status={out['chat_status']}")
+            print(f"{scenario_id} / {label}: {out['result']} score={out['score']} (raw={out['raw_score']}) chat_status={out['chat_status']}")
+            print(f"  summary={out['summary']}")
             print(f"  used={out['used']} missed={out['missed']}")
+            for m in out["key_moments"]:
+                print(f"  moment[#{m['message_index']} {m['kind']}]: {m['note']} (quote={m['quote']!r})")
             for t in out["turns"]:
                 print(f"  meter={t['meter']} hits={t['checklist_hit']} status={t['status']}")
                 print(f"    reply: {t['reply'][:160]}")

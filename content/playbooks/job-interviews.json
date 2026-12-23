@@ -1,0 +1,41 @@
+{
+  "category_id": "job-interviews",
+  "concepts": [
+    {
+      "id": "clear-structure",
+      "name": "Structure with STAR",
+      "summary": "Level 1 — Tell stories in order: Situation, Task, Action, and Result, so your answer stays tight and easy to follow."
+    },
+    {
+      "id": "own-action",
+      "name": "Highlight your own action",
+      "summary": "Level 1 — Say \"I\" for what you personally did instead of hiding everything behind \"we\"."
+    },
+    {
+      "id": "quantify-impact",
+      "name": "Show measurable impact",
+      "summary": "Level 2 — End stories with concrete results — time saved, errors cut, users helped, or goals reached."
+    },
+    {
+      "id": "handle-weakness",
+      "name": "Frame weaknesses honestly",
+      "summary": "Level 2 — Share a real, manageable gap instead of a cliché, and explain the concrete habit you use to improve it."
+    },
+    {
+      "id": "ask-smart-questions",
+      "name": "Ask thoughtful questions",
+      "summary": "Level 3 — Ask what success looks like in the first 90 days, team priorities, or real challenges the role solves."
+    },
+    {
+      "id": "reframe-value",
+      "name": "Reframe objections with proof",
+      "summary": "Level 3 — When questioned on missing experience or pay, calmly connect a relevant win to the problem the team needs solved."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Career Advising & Professional Development — MIT",
+      "url": "https://capd.mit.edu/"
+    }
+  ]
+}

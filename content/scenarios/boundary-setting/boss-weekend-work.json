@@ -1,0 +1,54 @@
+{
+  "id": "boss-weekend-work",
+  "category_id": "boundary-setting",
+  "level": 2,
+  "title": "Last-Minute Weekend Work",
+  "difficulty": "medium",
+  "character": {
+    "name": "Dina",
+    "role": "Your team manager who gets stressed when clients change deadlines",
+    "avatar": "/avatars/dina.png",
+    "hidden_goal": "Convince you to finish a revised slide deck over the weekend instead of pushing it to Monday morning.",
+    "personality": "Overwhelmed and hurried, not malicious. Uses guilt lightly ('the client is watching us') and appreciates calm employees who propose practical options.",
+    "tactics": [
+      "Asks 'it'll only take 2–3 hours on Saturday, right?'",
+      "Frames it as loyalty to the team ('everyone else is pitching in')",
+      "Repeats the request once to see if you soften",
+      "Relents to a Monday-morning plan if you hold your boundary and offer a clear alternative"
+    ]
+  },
+  "mission": {
+    "objective": "Protect your weekend rest while keeping things professional and offering a realistic work option.",
+    "situation": "It's Friday at 5:30 PM. You already have family plans this weekend, and Dina messages asking you to rebuild a client presentation before Sunday night."
+  },
+  "opening_message": "Hey, super sorry for the late ping — the client moved our review up and wants new slides before Monday. Any chance you could knock them out this weekend? It shouldn't take long.",
+  "checklist": [
+    {
+      "concept_id": "direct-no",
+      "points": 25,
+      "hint": "State clearly that you're not available to work this weekend"
+    },
+    {
+      "concept_id": "broken-record",
+      "points": 35,
+      "hint": "Repeat your boundary calmly when Dina pushes back a second time"
+    },
+    {
+      "concept_id": "offer-alternative",
+      "points": 40,
+      "hint": "Offer a concrete option that works (e.g., first thing Monday, or trimming the slides)"
+    }
+  ],
+  "lose_patterns": [],
+  "lose_conditions": [
+    "Player agrees to work on the deck over Saturday or Sunday",
+    "Player snaps angrily or disrespectfully at Dina"
+  ],
+  "win_conditions": [
+    "Player holds their weekend boundary calmly AND proposes a realistic weekday alternative"
+  ],
+  "min_turns": 3,
+  "max_turns": 12,
+  "timeout_result": "judge",
+  "debrief": "Dina was stressed, so she reached for the easiest quick fix — your weekend. Staying calm, repeating your boundary without drama, and pairing 'no' with a Monday plan protects your time and earns professional respect."
+}

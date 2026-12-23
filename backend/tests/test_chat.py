@@ -332,3 +332,26 @@ def test_chat_hard_lose_skips_llm_and_sets_meter_zero(monkeypatch):
     assert data["status"] == "lose"
     assert data["meter"] == 0
     assert data["checklist_hit"] == []
+
+
+def test_chat_boundary_setting_win_counts_earlier_evidence(monkeypatch):
+    monkeypatch.setattr(llm, "complete_json", lambda *args, **kwargs: {
+        "reply": "Okay, Monday it is. Have a good weekend!",
+        "checklist_hit": [{"concept_id": "direct-no", "quote": "I can't work this weekend"}],
+        "status": "win",
+    })
+    history = [
+        {"role": "character", "text": "Any chance you could do the slides this weekend?"},
+        {"role": "player", "text": "Sorry, I can't work this weekend. I can start Monday morning."},
+        {"role": "character", "text": "It only takes two hours..."},
+        {"role": "player", "text": "I hear you, but my answer is the same."},
+        {"role": "character", "text": "Alright, Monday then."},
+    ]
+    body = {"scenario_id": "boss-weekend-work", "message": "Thanks, see you Monday!"}
+
+    res = client.post("/api/chat", json={**body, "history": history})
+    assert res.json()["status"] == "win"
+
+    # min_turns still applies: the same evidence cannot win on the second message.
+    res = client.post("/api/chat", json={**body, "history": history[:3]})
+    assert res.json()["status"] == "ongoing"

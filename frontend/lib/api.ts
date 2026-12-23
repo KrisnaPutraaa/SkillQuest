@@ -4,6 +4,8 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export type Category = {
   id: string;
+  domain?: string;
+  domain_name?: string;
   name: string;
   icon: string;
   description: string;
@@ -41,14 +43,34 @@ export type ChatResponse = {
   status: GameStatus;
 };
 
+export type ItemFeedback = {
+  concept_id: string;
+  used: boolean;
+  quote: string;
+  why: string;
+  suggestion: string;
+};
+
+export type KeyMoment = {
+  message_index: number;
+  kind: "strength" | "mistake" | "missed_opportunity";
+  quote: string;
+  note: string;
+  better_reply: string;
+};
+
 export type EvaluateResponse = {
   result: "win" | "lose";
   score: number;
+  raw_score?: number | null;
+  summary?: string;
   used: string[];
   missed: string[];
   red_flags_spotted: string[];
   tips: string[];
   debrief: string;
+  item_feedback?: ItemFeedback[];
+  key_moments?: KeyMoment[];
 };
 
 async function request<T>(path: string, body?: unknown): Promise<T> {

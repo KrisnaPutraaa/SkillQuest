@@ -17,15 +17,39 @@
 :root {
   --cat: #17130e;
 }
-[data-category="scam-defense"] {
+
+[data-category="scam-defense"],
+[data-category="smart-buying"],
+[data-category="rental-housing"],
+[data-domain="everyday-money"] {
   --cat: #c93222;
 }
-[data-category="negotiation"] {
+
+[data-category="negotiation"],
+[data-category="job-interviews"],
+[data-category="managing-up"],
+[data-category="networking-outreach"],
+[data-domain="career-workplace"] {
   --cat: #2747c4;
 }
 
+[data-category="deepfake-verification"],
+[data-category="fact-checking"],
+[data-domain="tech-safety"] {
+  --cat: #0e7a5d;
+}
+
+[data-category="boundary-setting"],
+[data-category="active-listening"],
+[data-domain="communication-growth"] {
+  --cat: #6d28d9;
+}
+
 @layer base {
-  *, ::before, ::after {
+
+  *,
+  ::before,
+  ::after {
     border-color: var(--color-line);
   }
 
@@ -35,7 +59,8 @@
     font-family: var(--font-sans);
   }
 
-  h1, h2 {
+  h1,
+  h2 {
     font-weight: 800;
     font-stretch: 78%;
     line-height: 0.98;
@@ -66,10 +91,12 @@
     padding-inline: 1.125rem;
     font-weight: 700;
   }
+
   .btn:hover:not(:disabled) {
     background-color: var(--color-brand);
     color: var(--color-ink);
   }
+
   .btn-solid {
     background-color: var(--color-ink);
     color: var(--color-paper);
