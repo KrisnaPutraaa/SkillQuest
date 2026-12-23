@@ -2,32 +2,45 @@
 
 **Practice real-life skills by chatting with an AI character, then get scored on what you did right and what you missed.**
 
-Built for [Forge Hacks 2026](https://forgehacks-december-2026.devpost.com) · Tracks: AI + Education, AI + Cybersecurity
+Built for [Forge Hacks 2026](https://forgehacks-december-2026.devpost.com) · Track: AI + Education
 
-> 🚧 Work in progress (build week 21–27 Dec 2026). Screenshots, demo video and live URL coming soon.
+![Home page with the nine characters](docs/home.png)
 
 ## The problem
 People learn about scams, negotiation and tough conversations by reading tips, but the first real practice happens when the stakes are real. Reading "never share your OTP" is not the same as saying no to a convincing fake bank agent.
 
 ## How it works
-1. Pick a category (Scam Defense, Negotiation, more coming).
-2. Pick a level and read the mission + playbook.
-3. Chat with the AI character (e.g. "Rina from the bank" who wants your OTP).
-4. Get a result: win/lose, score out of 100, techniques used vs missed, tips, and what was really going on.
+1. Pick a domain, a skill and a level.
+2. Read the mission and the playbook.
+3. Chat with the AI character (e.g. "Rina from the bank" who wants your OTP). They change tactics and don't give up at the first no.
+4. Get a result: win/lose, score out of 100, techniques used vs missed, the key moments of your chat, and better lines you could have sent.
+
+You can play in English or Indonesian.
+
+![Chat with Rina, with the playbook on the right](docs/chat.png)
+
+### Playable today
+| Skill | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|
+| Scam Defense | The 'Bank' Calls | Your Package Is Stuck | The Dream Job Offer |
+| Negotiation | Selling Your Laptop | The Freelance Quote | Asking for a Raise |
+| Boundary Setting | Borrowing Money Again | Last-Minute Weekend Work | The Family Dinner Interrogation |
+
+The other skills in the app are marked as coming soon.
 
 ## Tech stack
 | Part | Tech |
 |---|---|
 | Frontend | Next.js (App Router) + Tailwind CSS |
 | Backend | FastAPI (Python), stateless, no database |
-| AI | Google Gemini Flash (default) or Groq, behind one wrapper (`backend/llm.py`) |
+| AI | Google Gemini Flash (default) or Groq, behind one wrapper (`backend/llm.py`). A busy model is retried, then a second Gemini model, then Groq if a key is set |
 | Content | Plain JSON in `content/` (scenarios, playbooks) |
 
 ```
 skillquest/
 ├── content/     # game content (JSON). See content/README.md for the schema
 ├── backend/     # FastAPI: main.py (routes), llm.py, prompts.py, scoring.py, content.py
-├── frontend/    # Next.js: app/ (4 screens), components/, lib/api.ts
+├── frontend/    # Next.js: app/ (screens), components/, lib/api.ts
 └── AI_AGENTS_LOG.md
 ```
 
@@ -38,14 +51,27 @@ skillquest/
 | GET | `/api/categories/{id}/scenarios` | level cards |
 | GET | `/api/scenarios/{id}` | mission, character, checklist, playbook (no hidden fields) |
 | POST | `/api/chat` | `{scenario_id, history, message}` → `{reply, meter, checklist_hit, status}` |
-| POST | `/api/evaluate` | `{scenario_id, history}` → `{result, score, used, missed, red_flags_spotted, tips, debrief}` |
+| POST | `/api/evaluate` | `{scenario_id, history}` → `{result, score, summary, used, missed, key_moments, item_feedback, tips, debrief, ...}` |
 
 Interactive docs at `http://localhost:8000/docs` when the backend runs.
 
 ### Scoring
+The AI never picks the number.
+
 1. **Hard rules (no AI):** regexes in the scenario (`lose_patterns`) catch instant losses, e.g. typing any 6-digit code to the fake bank agent.
-2. **LLM judge:** checks the transcript against the scenario checklist and returns strict JSON (temperature 0).
-3. **Score in Python:** sum of the points of the checklist items used (capped at 30 on a loss), so the number is consistent.
+2. **LLM judge:** checks the transcript against the scenario checklist and returns strict JSON (temperature 0). It must quote the player's exact words for every technique.
+3. **Quote check in Python:** a quote that is not really in the player's messages is dropped.
+4. **Score in Python:** sum of the points of the techniques that pass (capped at 30 on a loss).
+
+![Architecture: frontend, backend, Gemini and the JSON content](docs/architecture.png)
+
+### Tests
+```bash
+cd backend
+pip install -r requirements-dev.txt
+pytest                             # 50 tests, no API key needed
+python scripts/manual_eval.py      # scripted good, average and bad players against the real model (needs a key)
+```
 
 ## Run it locally
 
@@ -74,7 +100,7 @@ npm run dev                      # http://localhost:3000
 Every scenario is one JSON file. Copy `content/scenarios/scam-defense/fake-bank-otp.json`, change the fields, and it shows up in the app. Full field guide: [content/README.md](content/README.md).
 
 ## Built with multiple AI agents
-We split the work between two AI coding agents with a shared JSON contract as the handoff: **Claude Code** (backend, AI prompts, scoring, app skeleton) and **Google Antigravity** (UI look and feel). See [AI_AGENTS_LOG.md](AI_AGENTS_LOG.md).
+We split the work between three AI coding agents with a shared JSON contract as the handoff: **Claude Code** (repo, backend, app skeleton, visual redesign, code review), **Google Antigravity** (UI, playbooks, scenarios, avatars, richer results) and **OpenCode** (prompt tuning, quote checking, tests against real Gemini). See [AI_AGENTS_LOG.md](AI_AGENTS_LOG.md).
 
 ## Team
 - Krisna Putra ([@KrisnaPutraaa](https://github.com/KrisnaPutraaa)): backend + AI + UI
