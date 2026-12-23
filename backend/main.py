@@ -151,12 +151,12 @@ def chat(req: ChatRequest):
     hits |= set(req.known_hits) & set(all_ids)  # keep items already proven earlier; meter never drops
 
     status = out.get("status") if out.get("status") in ("ongoing", "win", "lose") else "ongoing"
-    # A win must be backed by something the player actually said. A negotiation can close on a short "Deal!",
-    # so earlier evidence counts there; everywhere else the latest message itself must prove it.
-    if s["category_id"] == "negotiation":
-        win_proof = hits
-    else:
+    # A win must be backed by something the player actually said. In Scam Defense the latest message itself must
+    # prove it. Other talks can close on a short "Deal!" or "Thanks, see you Monday", so earlier evidence counts.
+    if s["category_id"] == "scam-defense":
         win_proof = scoring.validate_hits(s, out.get("checklist_hit", []), [req.message])
+    else:
+        win_proof = hits
     if status == "win" and not (can_win and win_proof):
         status = "ongoing"
     if status == "ongoing" and player_turns >= s.get("max_turns", 12):
@@ -215,11 +215,11 @@ def evaluate(req: EvaluateRequest):
         result="lose" if lost else "win",
         score=score,
         raw_score=raw_score,
-        summary=str(out.get("summary", "")).strip(),
+        summary=scoring.as_text(out.get("summary")),
         used=[c for c in all_ids if c in used],
         missed=[c for c in all_ids if c not in used],
-        red_flags_spotted=[str(x) for x in out.get("red_flags_spotted", [])],
-        tips=[str(x) for x in out.get("tips", [])][:3],
+        red_flags_spotted=scoring.as_text_list(out.get("red_flags_spotted")),
+        tips=scoring.as_text_list(out.get("tips"))[:3],
         debrief=s.get("debrief", ""),
         item_feedback=[
             ItemFeedback(**x) for x in scoring.validate_item_feedback(s, raw_items, player_msgs, used)

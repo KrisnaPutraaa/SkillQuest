@@ -140,3 +140,25 @@ def test_evaluate_empty_player_history_returns_clean_loss_without_llm(monkeypatc
     assert data["raw_score"] == 0
     assert data["key_moments"] == []
     assert len(data["item_feedback"]) == 3
+
+
+def test_evaluate_null_fields_never_show_up_as_the_word_none(monkeypatch):
+    res, _ = _post_evaluate(monkeypatch, {
+        "items": [{"concept_id": "urgency", "used": False, "quote": None, "why": None, "suggestion": None}],
+        "result": "lose",
+        "summary": None,
+        "red_flags_spotted": None,
+        "tips": [None, "Hang up and call the bank."],
+        "key_moments": [
+            {"message_index": 1, "kind": "mistake", "quote": None, "note": "Stayed on the call.", "better_reply": None},
+        ],
+    })
+
+    assert res.status_code == 200
+    data = res.json()
+    assert data["summary"] == ""
+    assert data["red_flags_spotted"] == []
+    assert data["tips"] == ["Hang up and call the bank."]
+    assert data["key_moments"][0]["better_reply"] == ""
+    assert data["item_feedback"][0]["suggestion"] == ""
+    assert data["item_feedback"][0]["why"]  # falls back to the checklist hint

@@ -27,6 +27,16 @@ def hard_lose_turn(scenario: dict, history: list[dict]) -> tuple[int, str] | Non
     return None
 
 
+def as_text(value) -> str:
+    """LLM fields may be null; never let that become the word "None" on screen."""
+    return "" if value is None else str(value).strip()
+
+
+def as_text_list(value) -> list[str]:
+    """Same idea for list fields: null or a wrong type becomes an empty list, blank entries are dropped."""
+    return [t for t in map(as_text, value) if t] if isinstance(value, list) else []
+
+
 def normalize(text: str) -> str:
     """Lowercase, turn punctuation into spaces, collapse whitespace. For quote matching."""
     return " ".join(re.sub(r"[^\w\s]", " ", text.lower()).split())
@@ -49,7 +59,7 @@ def validate_hits(scenario: dict, hits: list, player_messages: list[str]) -> lis
             continue
         if hit.get("used") is False:
             continue
-        quote = normalize(str(hit.get("quote", "")))
+        quote = normalize(as_text(hit.get("quote")))
         cid = hit.get("concept_id")
         if not quote or cid not in valid_ids:
             continue
@@ -80,17 +90,17 @@ def validate_item_feedback(
         raw = by_id.get(cid, {})
         used = cid in used_ids
 
-        raw_quote = str(raw.get("quote", "")).strip()
+        raw_quote = as_text(raw.get("quote"))
         quote = ""
         if used and raw_quote:
             nq = normalize(raw_quote)
             if nq and re.search(rf"(?<!\w){re.escape(nq)}(?!\w)", haystack):
                 quote = raw_quote
 
-        why = str(raw.get("why", "")).strip()
+        why = as_text(raw.get("why"))
         if not why:
             why = item.get("hint", "")
-        suggestion = "" if used else str(raw.get("suggestion", "")).strip()
+        suggestion = "" if used else as_text(raw.get("suggestion"))
 
         result.append({
             "concept_id": cid,
@@ -123,18 +133,18 @@ def validate_key_moments(
         kind = raw.get("kind")
         if kind not in VALID_MOMENT_KINDS:
             continue
-        note = str(raw.get("note", "")).strip()
+        note = as_text(raw.get("note"))
         if not note:
             continue
 
         msg_text = str(history[idx].get("text", ""))
-        raw_quote = str(raw.get("quote", "")).strip()
+        raw_quote = as_text(raw.get("quote"))
         quote = raw_quote if (raw_quote and _quote_in(raw_quote, msg_text)) else ""
         if raw_quote and not quote:
             # Drop hallucinated quotes so we never attribute words the player did not write.
             continue
 
-        better_reply = "" if kind == "strength" else str(raw.get("better_reply", "")).strip()
+        better_reply = "" if kind == "strength" else as_text(raw.get("better_reply"))
         key = (idx, kind)
         if key in seen:
             continue

@@ -77,7 +77,7 @@ export default function ResultCard({
             </p>
             {cappedByLoss && (
               <p className="mt-2 max-w-[48ch] text-sm text-white/85">
-                Score capped at {result.score} because a lose condition was triggered (checklist points earned: {result.raw_score}).
+                You earned {result.raw_score} checklist points, but the score stops at {result.score} unless you win.
               </p>
             )}
             {result.summary && (
