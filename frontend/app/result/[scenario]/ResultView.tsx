@@ -15,6 +15,8 @@ export default function ResultView() {
   const [result, setResult] = useState<EvaluateResponse | null>(null);
   const [next, setNext] = useState<ScenarioCard | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false); // scoring failed, but the chat is saved: offer another try
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -39,17 +41,33 @@ export default function ResultView() {
         saveResult(scenarioId, r.score, r.result === "win", r.missed);
         setResult(r);
 
-        const list = await api.scenarios(s.category_id);
+        const list = await api.scenarios(s.category_id).catch(() => []); // no "Next" button is better than no result
         if (active) setNext(list.find((x) => x.level === s.level + 1) ?? null);
       } catch (e) {
-        if (active) setError(String(e));
+        console.error(e);
+        if (active) setFailed(true);
       }
     })();
     return () => {
       active = false;
     };
-  }, [scenarioId]);
+  }, [scenarioId, attempt]);
 
+  function retry() {
+    setFailed(false);
+    setAttempt((n) => n + 1);
+  }
+
+  if (failed) {
+    return (
+      <div className="wrap py-10">
+        <Notice>We couldn&apos;t get your score just now. Your chat is saved, so you can ask again in a moment.</Notice>
+        <button type="button" onClick={retry} className="btn btn-solid mt-6">
+          Try again
+        </button>
+      </div>
+    );
+  }
   if (error) {
     return (
       <div className="wrap py-10">

@@ -139,7 +139,7 @@ def chat(req: ChatRequest):
     player_msgs = [m.text for m in history if m.role == "player"]
     player_turns = len(player_msgs)
     can_win = player_turns >= s.get("min_turns", 1)
-    system = prompts.character_system(s, playbook, meter_label, can_win)
+    system = prompts.character_system(s, playbook, meter_label, can_win, scoring.player_language(player_msgs))
     llm_messages = _to_llm_messages(history)
     try:
         out = _complete_json_with_retry(system, llm_messages, temperature=0.4)
@@ -195,10 +195,13 @@ def evaluate(req: EvaluateRequest):
     hard_turn = scoring.hard_lose_turn(s, history_dicts)
     lost_by_rule = hard_turn is not None
 
+    # Judge the whole chat as one text, so a single stray message does not flip the feedback language.
+    language = scoring.player_language([" ".join(player_msgs)])
+    transcript = prompts.transcript(history_dicts, s["character"]["name"])
     try:
         out = _complete_json_with_retry(
-            prompts.judge_system(s, playbook),
-            [{"role": "user", "content": prompts.transcript(history_dicts, s["character"]["name"])}],
+            prompts.judge_system(s, playbook, language),
+            [{"role": "user", "content": f"{transcript}\n\n(End of transcript. Write all feedback in {language}.)"}],
             temperature=0,
         )
     except llm.LLMError as e:

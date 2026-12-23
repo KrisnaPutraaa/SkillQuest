@@ -20,7 +20,7 @@ def test_character_prompt_keeps_role_and_chat_style():
         assert item["concept_id"] in system
 
     lowered = system.lower()
-    assert "same language" in lowered
+    assert "reply in english only" in lowered
     assert "never break character" in lowered
     assert "1 to 3 short sentences" in lowered
     assert "word-for-word" in lowered
@@ -75,7 +75,7 @@ def test_judge_prompt_requires_quotes_for_every_item():
     system = prompts.judge_system(scenario, playbook)
 
     assert "word-for-word" in system.lower()
-    assert "match the player's language" in system.lower()
+    assert "all feedback text in english only" in system.lower()
     assert '"key_moments"' in system
     assert '"summary"' in system
     for item in scenario["checklist"]:
@@ -88,3 +88,15 @@ def test_transcript_numbers_every_turn():
         {"role": "player", "text": "Hi there"},
     ]
     assert prompts.transcript(history, "Rina") == "[0] RINA: Hello\n[1] PLAYER: Hi there"
+
+
+def test_prompts_name_the_players_language_and_repeat_it_last():
+    scenario = content.get_scenario("nosy-family-dinner")
+    playbook = content.get_playbook("boundary-setting")
+    for language in ("English", "Indonesian"):
+        for system in (
+            prompts.character_system(scenario, playbook, "Respect", language=language),
+            prompts.judge_system(scenario, playbook, language),
+        ):
+            assert f"in {language} only" in system
+            assert system.endswith(f"must be written in {language}.")

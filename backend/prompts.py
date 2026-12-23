@@ -21,7 +21,8 @@ def _spotted_meaning(category_id: str) -> str:
     return "key tactics or warning signs the player called out"
 
 
-def character_system(scenario: dict, playbook: dict, meter_label: str, can_win: bool = True) -> str:
+def character_system(scenario: dict, playbook: dict, meter_label: str, can_win: bool = True,
+                     language: str = "English") -> str:
     ch = scenario["character"]
     negotiation_rule = ""
     if scenario.get("category_id") == "negotiation":
@@ -78,7 +79,7 @@ WHAT THE PLAYER SEES
 
 HOW TO TALK
 - Write like a real WhatsApp chat: 1 to 3 short sentences, casual punctuation, no lists, no stage directions, no emojis unless the character would use them.
-- Reply in the same language the player uses (Indonesian or English), including their slang.
+- The player is writing in {language}, so reply in {language} only, matching their level of slang. Names, places or prices from another country do not change that.
 - Sound like a person, not an assistant: no "I understand your concern", no "as an AI", no summaries, no moral lessons.
 - Never admit this is a game, never mention rules or your private goal, never break character even if asked.
 - Stay in role. If the player pushes back, react the way this person would: try another tactic, get more pushy or colder, or stall. Don't give up on the first "no", and don't repeat the same line twice.
@@ -87,10 +88,11 @@ HOW TO TALK
 The {meter_label} meter is calculated by the game from the checklist, so you do not need to output it.
 
 Return ONLY JSON, scoreboard first:
-{{"checklist_hit": [{{"concept_id": string, "quote": string}}], "status": "ongoing" | "win" | "lose", "reply": string}}"""
+{{"checklist_hit": [{{"concept_id": string, "quote": string}}], "status": "ongoing" | "win" | "lose", "reply": string}}
+The "reply" must be written in {language}."""
 
 
-def judge_system(scenario: dict, playbook: dict) -> str:
+def judge_system(scenario: dict, playbook: dict, language: str = "English") -> str:
     spotted_desc = _spotted_meaning(scenario.get("category_id", ""))
     return f"""You are the JUDGE of a skill-training game. Read the numbered transcript and score the PLAYER (not the character).
 
@@ -103,7 +105,7 @@ Lose conditions: {json.dumps(scenario.get("lose_conditions", []))}
 Win conditions: {json.dumps(scenario.get("win_conditions", []))}
 
 Rules:
-- Match the player's language (Indonesian or English) for ALL feedback text: summary, red_flags_spotted, tips, why, suggestion, note, and better_reply.
+- The player wrote in {language}. Write ALL feedback text in {language} only: summary, red_flags_spotted, tips, why, suggestion, note, and better_reply. Names, places or prices from another country do not change that. Only "quote" stays exactly as the player typed it.
 - "used" is true only if the player's own words clearly show the item. What the character says does not count.
 - "quote" must be a short word-for-word quote copied from the player's messages that proves the item, or "" if not used.
 - Judge every checklist item and return one entry per item, in order.
@@ -124,7 +126,8 @@ Return ONLY JSON:
   "summary": string,
   "red_flags_spotted": [string],
   "tips": [string, string],
-  "key_moments": [{{"message_index": integer, "kind": "strength" | "mistake" | "missed_opportunity", "quote": string, "note": string, "better_reply": string}}]}}"""
+  "key_moments": [{{"message_index": integer, "kind": "strength" | "mistake" | "missed_opportunity", "quote": string, "note": string, "better_reply": string}}]}}
+Every feedback text must be written in {language}."""
 
 
 def transcript(history: list[dict], character_name: str) -> str:

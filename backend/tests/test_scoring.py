@@ -137,3 +137,24 @@ def test_validate_key_moments_filters_invalid_indices_roles_and_hallucinated_quo
     out = scoring.validate_key_moments(raw, history, hard_turn=(3, "654321"), max_items=4)
     assert [(m["message_index"], m["kind"]) for m in out] == [(1, "strength"), (3, "mistake")]
     assert out[1]["quote"] == "654321"
+
+
+def test_player_language_follows_the_newest_clear_message():
+    lang = scoring.player_language
+    assert lang(["I'd rather not talk about my salary, Auntie. How have you been?"]) == "English"
+    assert lang(["Maaf, saya tidak akan kasih kode OTP-nya."]) == "Indonesian"
+    assert lang(["Fine, I'll transfer Rp300.000 tonight since we're friends."]) == "English"
+    assert lang(["Oke, saya download dan install Foto_Paket.apk sekarang."]) == "Indonesian"
+    assert lang(["Saya tidak mau.", "Why do you need my code?"]) == "English"
+    assert lang(["Saya tidak mau.", "123"]) == "Indonesian"
+    assert lang([]) == lang(["123"]) == "English"
+
+
+def test_player_language_is_right_for_every_manual_eval_script():
+    from scripts.manual_eval import SCRIPTS
+
+    for scenario_id, scripts in SCRIPTS.items():
+        english = scenario_id in ("friend-borrows-money", "boss-weekend-work", "nosy-family-dinner")
+        for script in scripts.values():
+            for message in script:
+                assert scoring.player_language([message]) == ("English" if english else "Indonesian"), message

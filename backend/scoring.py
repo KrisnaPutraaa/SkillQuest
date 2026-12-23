@@ -42,6 +42,30 @@ def normalize(text: str) -> str:
     return " ".join(re.sub(r"[^\w\s]", " ", text.lower()).split())
 
 
+# Common words that exist in only one of the two languages. Enough to tell them apart without an extra library.
+INDONESIAN_WORDS = frozenset(
+    "saya aku gue gua kamu anda kak pak bu bang yang tidak nggak gak ga enggak tak bukan bisa akan mau dan di ke dari "
+    "untuk ini itu ya dong deh sih kok aja saja sudah udah belum jangan kalau kalo dengan apa kenapa siapa berapa "
+    "terima kasih makasih maaf tolong dulu nanti sekarang lagi juga karena tapi atau ada boleh baik".split()
+)
+ENGLISH_WORDS = frozenset(
+    "i you he she we they my your me the an and or but not no yes is are was am be do don does did can could will "
+    "would won what why who how this that it to of for with from have has if when please thanks thank sorry okay "
+    "now just any there here hello hi".split()
+)
+
+
+def player_language(messages: list[str]) -> str:
+    """"Indonesian" or "English". The newest message that gives a clear answer decides; English if none does."""
+    for msg in reversed(messages):
+        words = normalize(msg).split()
+        indonesian = sum(w in INDONESIAN_WORDS for w in words)
+        english = sum(w in ENGLISH_WORDS for w in words)
+        if indonesian != english:
+            return "Indonesian" if indonesian > english else "English"
+    return "English"
+
+
 def _quote_in(quote: str, target_text: str) -> bool:
     q = normalize(quote)
     if not q:
