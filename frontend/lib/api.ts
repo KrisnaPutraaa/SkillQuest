@@ -1,6 +1,8 @@
 // All calls to the FastAPI backend live here. Types mirror content/*.json and backend/main.py.
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+// On Vercel the backend answers under /api on the same domain (see vercel.json), so production needs no URL.
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ?? (process.env.NODE_ENV === "production" ? "" : "http://localhost:8000");
 
 export type Category = {
   id: string;
