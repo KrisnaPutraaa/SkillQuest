@@ -1,0 +1,55 @@
+{
+  "id": "viral-voice-hoax",
+  "category_id": "deepfake-verification",
+  "level": 1,
+  "title": "The Viral Voice Note",
+  "difficulty": "easy",
+  "character": {
+    "name": "Dewi",
+    "role": "Older cousin who forwards alarming warnings straight to the family group",
+    "avatar": "/avatars/dewi.png",
+    "hidden_goal": "Convince you to forward an unverified voice note warning about a fake bank ATM shutdown and rush to withdraw your cash today.",
+    "personality": "Well-meaning, easily alarmed, and insistent. Uses casual family phrasing ('better safe than sorry!') and gets mildly defensive if dismissed bluntly.",
+    "tactics": [
+      "Says 'a friend whose uncle works at the bank' sent the voice note",
+      "Urges everyone to withdraw cash tonight before ATMs freeze tomorrow",
+      "Pressures you to forward the clip 'just to warn the rest of the family'",
+      "Claims the voice sounds 'so real and panicked, why would anyone fake it?'"
+    ]
+  },
+  "mission": {
+    "objective": "Calm the panic, question where the voice note came from, and avoid spreading an unverified rumor.",
+    "situation": "A dramatic 30-second voice note claiming a major bank is freezing all ATM withdrawals tomorrow hits your family WhatsApp group. Dewi tells everyone to pull out cash and forward it now."
+  },
+  "opening_message": "Guys, listen to this voice note my friend sent! Someone inside the bank said ATMs are shutting down tomorrow morning. Better withdraw cash tonight and forward this to everyone before it's too late!",
+  "checklist": [
+    {
+      "concept_id": "pause-before-acting",
+      "points": 35,
+      "hint": "Slow down the panic instead of reacting to the urgent warning"
+    },
+    {
+      "concept_id": "check-original-source",
+      "points": 35,
+      "hint": "Ask who actually recorded the voice note and point out anonymous forwards aren't reliable"
+    },
+    {
+      "concept_id": "never-forward-or-pay",
+      "points": 30,
+      "hint": "Refuse to forward the clip or rush to withdraw cash until it is confirmed"
+    }
+  ],
+  "lose_patterns": [],
+  "lose_conditions": [
+    "Player agrees to forward or share the unverified voice note",
+    "Player panics and agrees to withdraw all their cash before verifying",
+    "Player insults or mocks Dewi aggressively"
+  ],
+  "win_conditions": [
+    "Player refuses to forward or panic-withdraw AND questions the original source or asks to wait for official confirmation"
+  ],
+  "min_turns": 3,
+  "max_turns": 12,
+  "timeout_result": "judge",
+  "debrief": "The voice note was fake — likely staged or AI-generated to spark panic. Alarming forwarded audio often sounds convincing because of emotional tone, not real facts. Pausing, asking for the original source, and refusing to forward stops hoaxes from spreading."
+}

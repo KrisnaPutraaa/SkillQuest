@@ -26,6 +26,7 @@ function spottedHeading(categoryId: string) {
   if (categoryId === "scam-defense") return "Red flags you spotted";
   if (categoryId === "negotiation") return "Interests & tactics you spotted";
   if (categoryId === "boundary-setting") return "Pressure tactics you noticed";
+  if (categoryId === "deepfake-verification") return "Red flags & fake cues you spotted";
   return "What you picked up on";
 }
 

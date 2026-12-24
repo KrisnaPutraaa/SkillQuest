@@ -71,7 +71,10 @@ export default function HomeView() {
 
   const domains = categories ? groupByDomain(categories) : [];
   const cast = categories
-    ? categories.filter((c) => c.status === "live").flatMap((c) => levels[c.id] ?? [])
+    ? categories
+        .filter((c) => c.status === "live")
+        .flatMap((c) => levels[c.id] ?? [])
+        .filter((s) => Boolean(s.character.avatar))
     : [];
 
   return (
@@ -83,12 +86,12 @@ export default function HomeView() {
             Pick a domain, choose a skill to practice, and chat with an AI character who pushes back like a real person.
           </p>
           {/* The whole cast, shoulder to shoulder */}
-          <div aria-hidden="true" className="mt-8 flex h-[22vw] max-h-60 items-end justify-center sm:mt-6">
+          <div aria-hidden="true" className="mt-8 flex h-[19vw] max-h-56 items-end justify-center sm:mt-6">
             {cast.map((s) => (
               <Portrait
                 key={s.id}
                 character={s.character}
-                className={cast.length > 6 ? "-mx-[1.1%] min-w-0 flex-1 max-w-44" : "-mx-[1.6%] w-[21%] max-w-64 shrink-0"}
+                className={cast.length > 6 ? "-mx-[1.2%] min-w-0 flex-1 max-w-40" : "-mx-[1.6%] w-[21%] max-w-64 shrink-0"}
               />
             ))}
           </div>
@@ -113,6 +116,7 @@ export default function HomeView() {
             const domainCast = domain.categories
               .filter((c) => c.status === "live")
               .flatMap((c) => levels[c.id] ?? [])
+              .filter((s) => Boolean(s.character.avatar))
               .slice(0, 3);
             const comingSoonCount = domain.categories.length - domain.liveCount;
             const statusText =

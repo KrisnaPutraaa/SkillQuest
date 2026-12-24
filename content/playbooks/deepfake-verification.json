@@ -1,0 +1,45 @@
+{
+  "category_id": "deepfake-verification",
+  "concepts": [
+    {
+      "id": "pause-before-acting",
+      "name": "Pause before reacting",
+      "summary": "Level 1 — Panic, fear, or outrage (\"send money now!\", \"share this!\") is meant to skip your thinking. Stop and take a breath first."
+    },
+    {
+      "id": "check-original-source",
+      "name": "Check the original source",
+      "summary": "Level 1 — Don't trust forwarded voice notes, cropped clips, or unknown numbers. Ask where the message originally came from."
+    },
+    {
+      "id": "verify-other-channel",
+      "name": "Verify on another channel",
+      "summary": "Level 2 — Step out of chat and call the person or company on their real, saved number — never the number that contacted you."
+    },
+    {
+      "id": "use-family-code",
+      "name": "Test with a private detail",
+      "summary": "Level 2 — If a voice sounds urgent, ask a quick personal question or pre-agreed code word that an AI clone cannot guess."
+    },
+    {
+      "id": "check-provenance",
+      "name": "Check provenance & coverage",
+      "summary": "Level 3 — Don't judge by how realistic a video looks. Check official channels, trusted news outlets, or Content Credentials."
+    },
+    {
+      "id": "never-forward-or-pay",
+      "name": "Don't forward or pay",
+      "summary": "Level 3 — Never send money, click signup links, or pass suspicious AI clips along until independently verified."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Public Content Provenance & Synthetic Media — UK NCSC",
+      "url": "https://www.ncsc.gov.uk/collection/public-content-provenance-for-organisations"
+    },
+    {
+      "title": "Content Credentials (C2PA)",
+      "url": "https://contentcredentials.org/"
+    }
+  ]
+}
