@@ -2,6 +2,8 @@
 
 **Practice real-life skills by chatting with an AI character, then get scored on what you did right and what you missed.**
 
+**[Try the live demo](https://practice-before-its-real.vercel.app)** (no sign-up)
+
 Built for [Forge Hacks 2026](https://forgehacks-december-2026.devpost.com) · Track: AI + Education
 
 ![Home page with the twelve characters](docs/home.png)
