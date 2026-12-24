@@ -3,7 +3,9 @@ import json
 import re
 from pathlib import Path
 
-CONTENT_DIR = Path(__file__).resolve().parent.parent / "content"
+_HERE = Path(__file__).resolve().parent
+# Vercel only ships the backend folder, so its build copies ../content to backend/_content (see vercel.json).
+CONTENT_DIR = _HERE / "_content" if (_HERE / "_content").is_dir() else _HERE.parent / "content"
 
 # Fields only the AI may see. Never send these to the browser.
 HIDDEN_CHARACTER_FIELDS = {"hidden_goal", "personality", "tactics"}

@@ -19,3 +19,6 @@ next-env.d.ts
 # misc
 .DS_Store
 .vercel
+
+# copy of content/ made by the Vercel build
+backend/_content/
