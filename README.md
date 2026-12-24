@@ -4,7 +4,7 @@
 
 Built for [Forge Hacks 2026](https://forgehacks-december-2026.devpost.com) · Track: AI + Education
 
-![Home page with the nine characters](docs/home.png)
+![Home page with the twelve characters](docs/home.png)
 
 ## The problem
 People learn about scams, negotiation and tough conversations by reading tips, but the first real practice happens when the stakes are real. Reading "never share your OTP" is not the same as saying no to a convincing fake bank agent.
@@ -24,6 +24,7 @@ You can play in English or Indonesian.
 |---|---|---|---|
 | Scam Defense | The 'Bank' Calls | Your Package Is Stuck | The Dream Job Offer |
 | Negotiation | Selling Your Laptop | The Freelance Quote | Asking for a Raise |
+| AI & Deepfake Verification | The Viral Voice Note | The Cloned Voice Call | The Deepfake Video Pitch |
 | Boundary Setting | Borrowing Money Again | Last-Minute Weekend Work | The Family Dinner Interrogation |
 
 The other skills in the app are marked as coming soon.
@@ -69,7 +70,7 @@ The AI never picks the number.
 ```bash
 cd backend
 pip install -r requirements-dev.txt
-pytest                             # 50 tests, no API key needed
+pytest                             # 51 tests, no API key needed
 python scripts/manual_eval.py      # scripted good, average and bad players against the real model (needs a key)
 ```
 
