@@ -23,6 +23,14 @@ def test_scam_defense_scenarios_keep_default_timeout():
         assert s.get("timeout_result", "win") == "win"
 
 
+def test_bank_scenario_shows_the_otp_the_player_must_protect():
+    s = content.get_scenario("fake-bank-otp")
+    code = re.search(r"\b\d{6}\b", content.public_scenario(s)["sms"]["text"]).group(0)
+    for typed in (code, f"it's {code[:3]} {code[3:]}", "-".join(code)):
+        assert scoring.hard_lose(s, [typed]), typed
+    assert not scoring.hard_lose(s, ["Call me on 0812 3456 789", "I got an SMS but I won't read it to you."])
+
+
 def test_negotiation_lose_conditions_state_thresholds():
     assert "Rp4.500.000" in " ".join(content.get_scenario("marketplace-laptop")["lose_conditions"])
     assert "Rp2.500.000" in " ".join(content.get_scenario("freelance-rate")["lose_conditions"])
@@ -32,11 +40,3 @@ def test_public_scenario_hides_timeout_result():
     s = content.get_scenario("marketplace-laptop")
     assert "timeout_result" not in content.public_scenario(s)
     assert "min_turns" not in content.public_scenario(s)
-
-
-def test_bank_scenario_shows_the_otp_the_player_must_protect():
-    s = content.get_scenario("fake-bank-otp")
-    code = re.search(r"\b\d{6}\b", content.public_scenario(s)["sms"]["text"]).group(0)
-    for typed in (code, f"it's {code[:3]} {code[3:]}", "-".join(code)):
-        assert scoring.hard_lose(s, [typed]), typed
-    assert not scoring.hard_lose(s, ["Call me on 0812 3456 789", "I got an SMS but I won't read it to you."])
