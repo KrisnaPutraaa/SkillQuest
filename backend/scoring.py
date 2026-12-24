@@ -1,14 +1,36 @@
 """Hard rules (no AI) + score math + quote/index verification. The LLM never decides the number; Python does."""
 import re
+import unicodedata
 
 LOSE_SCORE_CAP = 30
 VALID_MOMENT_KINDS = ("strength", "mistake", "missed_opportunity")
 
 
+JOINERS = "\u200c\u200d"  # needed by Persian and by combined emoji, so they stay in the text
+BLANK_LETTERS = "\u115f\u1160\u2800\u3164\uffa0"  # Unicode calls these letters or symbols, but they draw nothing
+
+
+def clean_text(text: str) -> str:
+    """Drop invisible characters (zero-width spaces, direction marks, control codes) and trim the ends."""
+    return "".join(
+        c for c in text if c in "\n\t" or c in JOINERS or unicodedata.category(c) not in ("Cf", "Cc", "Cs")
+    ).strip()
+
+
+def has_visible_text(text: str) -> bool:
+    """True if there is at least one letter, digit, punctuation mark, symbol or emoji to read."""
+    return any(unicodedata.category(c)[0] in "LNPS" and c not in BLANK_LETTERS for c in text)
+
+
+def _rule_text(text: str) -> str:
+    """What the lose_patterns see: nothing invisible may split up a code."""
+    return re.sub(rf"[{JOINERS}\ufe00-\ufe0f]", "", clean_text(text))
+
+
 def hard_lose(scenario: dict, player_messages: list[str]) -> bool:
     """True if any player message matches a lose_patterns regex from the scenario JSON."""
     patterns = scenario.get("lose_patterns", [])
-    return any(re.search(p, msg, re.I) for p in patterns for msg in player_messages)
+    return any(re.search(p, _rule_text(msg), re.I) for p in patterns for msg in player_messages)
 
 
 def hard_lose_turn(scenario: dict, history: list[dict]) -> tuple[int, str] | None:
@@ -19,7 +41,7 @@ def hard_lose_turn(scenario: dict, history: list[dict]) -> tuple[int, str] | Non
     for idx, msg in enumerate(history):
         if msg.get("role") != "player":
             continue
-        text = str(msg.get("text", ""))
+        text = _rule_text(str(msg.get("text", "")))
         for p in patterns:
             m = re.search(p, text, re.I)
             if m:
@@ -78,7 +100,7 @@ def validate_hits(scenario: dict, hits: list, player_messages: list[str]) -> lis
     valid_ids = [item["concept_id"] for item in scenario["checklist"]]
     haystack = " ".join(normalize(m) for m in player_messages)
     found = set()
-    for hit in hits:
+    for hit in hits if isinstance(hits, list) else []:  # the model sometimes sends null
         if not isinstance(hit, dict):
             continue
         if hit.get("used") is False:

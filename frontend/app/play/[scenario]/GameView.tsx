@@ -6,7 +6,7 @@ import ChatBox from "@/components/ChatBox";
 import MissionCard from "@/components/MissionCard";
 import Notice from "@/components/Notice";
 import PlaybookChecklist from "@/components/PlaybookChecklist";
-import { api, type ChatMessage, type GameStatus, type Scenario } from "@/lib/api";
+import { api, errorText, type ChatMessage, type GameStatus, type Scenario } from "@/lib/api";
 import { getProgress, saveTranscript } from "@/lib/progress";
 
 const END_MESSAGE: Record<Exclude<GameStatus, "ongoing">, string> = {
@@ -41,7 +41,7 @@ export default function GameView() {
           setFocusHint(missedNames.slice(0, 2).join(", "));
         }
       })
-      .catch((e) => setError(String(e)));
+      .catch((e) => setError(errorText(e)));
   }, [scenarioId]);
 
   function finish(history: ChatMessage[]) {
@@ -49,7 +49,7 @@ export default function GameView() {
     router.push(`/result/${scenarioId}`);
   }
 
-  async function send(text: string) {
+  async function send(text: string): Promise<boolean> {
     const history = messages;
     const withPlayer: ChatMessage[] = [...history, { role: "player", text }];
     setMessages(withPlayer);
@@ -62,9 +62,11 @@ export default function GameView() {
       setMeter(res.meter);
       setHits((prev) => new Set([...prev, ...res.checklist_hit]));
       setStatus(res.status);
+      return true;
     } catch (e) {
-      setError(String(e));
+      setError(errorText(e));
       setMessages(history); // let the player retry
+      return false;
     } finally {
       setBusy(false);
     }
@@ -88,7 +90,7 @@ export default function GameView() {
       <MissionCard scenario={scenario} meter={meter} focusHint={focusHint} />
 
       <div className="flex min-h-0 min-w-0 flex-col [&>section]:flex-1">
-        {error && <Notice>That message didn&apos;t go through. Try again. ({error})</Notice>}
+        {error && <Notice>Your message wasn&apos;t sent. {error}</Notice>}
         <details className="border-b px-4 py-3 leading-snug lg:hidden">
           <summary className="cursor-pointer font-bold">What&apos;s going on?</summary>
           <p className="mt-2">

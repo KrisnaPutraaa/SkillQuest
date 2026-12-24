@@ -72,7 +72,7 @@ The AI never picks the number.
 ```bash
 cd backend
 pip install -r requirements-dev.txt
-pytest                             # 52 tests, no API key needed
+pytest                             # 79 tests, no API key needed
 python scripts/manual_eval.py      # scripted good, average and bad players against the real model (needs a key)
 ```
 

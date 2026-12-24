@@ -78,13 +78,41 @@ export type EvaluateResponse = {
   key_moments?: KeyMoment[];
 };
 
+/** Its message is always safe to show to the player. The raw server answer only goes to the browser console. */
+export class ApiError extends Error {}
+
+function playerMessage(status: number): string {
+  if (status === 404) return "We couldn't find that page of the game.";
+  if (status === 422) return "That message can't be sent. Check its length and try again.";
+  if (status === 429 || status === 502 || status === 503 || status === 504) {
+    return "The AI is busy right now. Wait a few seconds and try again.";
+  }
+  return "Something went wrong on our side. Please try again.";
+}
+
+/** Text for any caught error, never the technical details. */
+export function errorText(e: unknown): string {
+  if (e instanceof ApiError) return e.message;
+  console.error(e);
+  return "Something went wrong. Please try again.";
+}
+
 async function request<T>(path: string, body?: unknown): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, {
-    method: body === undefined ? "GET" : "POST",
-    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, {
+      method: body === undefined ? "GET" : "POST",
+      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch (e) {
+    console.error(`${path} failed`, e);
+    throw new ApiError("We can't reach the game right now. Check your connection and try again.");
+  }
+  if (!res.ok) {
+    console.error(`${path} answered ${res.status}`, await res.text().catch(() => ""));
+    throw new ApiError(playerMessage(res.status));
+  }
   return res.json() as Promise<T>;
 }
 

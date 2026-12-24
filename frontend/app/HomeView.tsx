@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Notice from "@/components/Notice";
 import Portrait from "@/components/Portrait";
-import { api, type Category, type Scenario } from "@/lib/api";
+import { api, errorText, type Category, type Scenario } from "@/lib/api";
 import { groupByDomain } from "@/lib/domains";
 import { loadLevels } from "@/lib/levels";
 
@@ -61,7 +61,7 @@ export default function HomeView() {
         setLevels(Object.fromEntries(entries));
         setCategories(cats);
       } catch (e) {
-        if (active) setError(String(e));
+        if (active) setError(errorText(e));
       }
     })();
     return () => {
@@ -106,7 +106,7 @@ export default function HomeView() {
 
         {error && (
           <div className="mt-6">
-            <Notice>Can&apos;t reach the backend: {error}</Notice>
+            <Notice>{error}</Notice>
           </div>
         )}
         {!categories && !error && <p className="mt-6 text-ink-muted">Loading domains…</p>}

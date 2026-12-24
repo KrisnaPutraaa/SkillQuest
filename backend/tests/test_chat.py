@@ -1,5 +1,6 @@
 import llm
 import main
+import pytest
 from fastapi.testclient import TestClient
 
 client = TestClient(main.app)
@@ -355,3 +356,56 @@ def test_chat_boundary_setting_win_counts_earlier_evidence(monkeypatch):
     # min_turns still applies: the same evidence cannot win on the second message.
     res = client.post("/api/chat", json={**body, "history": history[:3]})
     assert res.json()["status"] == "ongoing"
+
+
+@pytest.mark.parametrize("message", ["\u200b", " \u200b\u2060 ", "\ufeff", "\u3164", "\u2800", "\u202e", "   "])
+def test_chat_refuses_a_message_with_nothing_to_read(monkeypatch, message):
+    res, calls = _post_chat(monkeypatch, message, {"reply": "Hello?", "checklist_hit": [], "status": "lose"})
+
+    assert res.status_code == 422
+    assert calls == []  # no turn used, no AI call that could end the game
+
+
+@pytest.mark.parametrize("message", ["👍", "👨‍👩‍👧", "...", "لا، لن أعطيك الرمز", "不行", "می‌خواهم"])
+def test_chat_accepts_emoji_punctuation_and_other_scripts(monkeypatch, message):
+    res, calls = _post_chat(monkeypatch, message, {"reply": "Hello?", "checklist_hit": [], "status": "ongoing"})
+
+    assert res.status_code == 200
+    assert calls[0]["messages"][-1]["content"] == message
+
+
+def test_invisible_characters_cannot_hide_a_shared_code(monkeypatch):
+    for message in ("482\u200b913", "482\u200d913"):
+        res, calls = _post_chat(monkeypatch, message, {})
+        assert res.json()["status"] == "lose"
+        assert calls == []
+
+
+def test_message_length_limit(monkeypatch):
+    out = {"reply": "Ok", "checklist_hit": [], "status": "ongoing"}
+    assert _post_chat(monkeypatch, "a" * 1000, out)[0].status_code == 200
+    assert _post_chat(monkeypatch, "a" * 1001, out)[0].status_code == 422
+
+
+def test_a_very_long_reply_can_be_sent_back_as_history(monkeypatch):
+    res, _ = _post_chat(monkeypatch, "Hello", {"reply": "a" * 5000, "checklist_hit": [], "status": "ongoing"})
+    assert len(res.json()["reply"]) == 2000
+
+
+def test_provider_errors_stay_in_the_server_log(monkeypatch):
+    def broken(*args, **kwargs):
+        raise llm.LLMError("Gemini 400: secret provider details")
+
+    monkeypatch.setattr(llm, "complete_json", broken)
+    chat = client.post("/api/chat", json={"scenario_id": "fake-bank-otp", "history": _history(), "message": "Hi"})
+    history = [*_history(), {"role": "player", "text": "Hi"}]
+    judge = client.post("/api/evaluate", json={"scenario_id": "fake-bank-otp", "history": history})
+    for res in (chat, judge):
+        assert res.status_code == 502
+        assert "secret" not in res.text
+
+
+def test_null_fields_from_the_model_do_not_crash_the_chat(monkeypatch):
+    res, _ = _post_chat(monkeypatch, "Hello", {"reply": None, "checklist_hit": None, "status": None})
+    assert res.status_code == 200
+    assert res.json()["reply"] == "..."

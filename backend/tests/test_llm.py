@@ -59,3 +59,46 @@ def test_a_bad_request_does_not_trigger_the_fallback(fake_api):
     with pytest.raises(llm.LLMError, match="400"):
         _ask()
     assert calls == ["lite"]
+
+
+def test_connection_problems_count_as_busy(fake_api, monkeypatch):
+    def offline(*args, **kwargs):
+        raise httpx.ConnectError("no network")
+
+    monkeypatch.setattr(llm.httpx, "post", offline)
+    with pytest.raises(llm.LLMBusy):
+        _ask()
+
+
+@pytest.mark.parametrize("text", ["plain chat text", "{broken json}", "[1, 2]"])
+def test_bad_json_is_reported_as_an_llm_error(monkeypatch, text):
+    monkeypatch.setattr(llm, "complete", lambda *args, **kwargs: text)
+    with pytest.raises(llm.LLMError, match="^Model did not return JSON"):
+        llm.complete_json("system", [])
+
+
+def test_json_inside_code_fences_is_accepted(monkeypatch):
+    monkeypatch.setattr(llm, "complete", lambda *args, **kwargs: '```json\n{"reply": "hi"}\n```')
+    assert llm.complete_json("system", []) == {"reply": "hi"}
+
+
+def test_a_timeout_goes_straight_to_the_backup_model(fake_api, monkeypatch):
+    calls, _ = fake_api
+    working_post = llm.httpx.post
+
+    def slow_first_model(url, **kwargs):
+        if "/models/lite" in url:
+            calls.append("lite")
+            raise httpx.ReadTimeout("slow")
+        return working_post(url, **kwargs)
+
+    monkeypatch.setattr(llm.httpx, "post", slow_first_model)
+    assert _ask() == "from backup"
+    assert calls == ["lite", "backup"]
+
+
+@pytest.mark.parametrize("body", [{"candidates": None}, {"candidates": []}, {"candidates": [{"content": {}}]}])
+def test_an_empty_gemini_answer_is_an_llm_error(fake_api, monkeypatch, body):
+    monkeypatch.setattr(llm.httpx, "post", lambda *args, **kwargs: httpx.Response(200, json=body))
+    with pytest.raises(llm.LLMError, match="Unexpected Gemini response"):
+        _ask()
