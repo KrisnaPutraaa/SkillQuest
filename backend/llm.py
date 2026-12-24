@@ -7,6 +7,7 @@ import time
 import httpx
 
 TIMEOUT = 30.0
+FIRST_MODEL_TIMEOUT = 15.0  # it normally answers in 2 to 5 s; past this the backup model is the better bet
 BUSY_STATUSES = (429, 500, 502, 503)
 
 
@@ -24,14 +25,19 @@ def _raise_for_status(name: str, r: httpx.Response) -> None:
         raise error(f"{name} {r.status_code}: {r.text[:300]}")
 
 
-def _post_with_retry(url: str, body: dict, headers: dict, retries: int = 2) -> httpx.Response:
+def _post_with_retry(url: str, body: dict, headers: dict, retries: int = 2,
+                     timeout: float = TIMEOUT) -> httpx.Response:
     """Free tiers often answer 429/503 ("high demand") for a moment; wait and try again."""
     for attempt in range(retries + 1):
         try:
-            r = httpx.post(url, json=body, headers=headers, timeout=TIMEOUT)
+            r = httpx.post(url, json=body, headers=headers, timeout=timeout)
         except httpx.TimeoutException as e:
+            # Waiting again on the same slow model could keep the player for minutes.
+            raise LLMBusy("LLM request timed out") from e
+        except httpx.TransportError as e:
             if attempt == retries:
-                raise LLMBusy("LLM request timed out") from e
+                raise LLMBusy(f"LLM request failed: {type(e).__name__}") from e
+            time.sleep(1.5 * (attempt + 1))
             continue
         if r.status_code not in BUSY_STATUSES or attempt == retries:
             return r
@@ -50,7 +56,7 @@ def _gemini(system: str, messages: list[dict], temperature: float, json_mode: bo
     model = os.getenv("GEMINI_MODEL", "gemini-flash-lite-latest")
     backup = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-flash-latest")
     try:
-        return _gemini_call(model, key, system, messages, temperature, json_mode)
+        return _gemini_call(model, key, system, messages, temperature, json_mode, timeout=FIRST_MODEL_TIMEOUT)
     except LLMBusy:
         if not backup or backup == model:
             raise
@@ -59,7 +65,7 @@ def _gemini(system: str, messages: list[dict], temperature: float, json_mode: bo
 
 
 def _gemini_call(model: str, key: str, system: str, messages: list[dict], temperature: float, json_mode: bool,
-                 retries: int = 2) -> str:
+                 retries: int = 2, timeout: float = TIMEOUT) -> str:
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     body = {
         "systemInstruction": {"parts": [{"text": system}]},
@@ -71,13 +77,12 @@ def _gemini_call(model: str, key: str, system: str, messages: list[dict], temper
     }
     if json_mode:
         body["generationConfig"]["responseMimeType"] = "application/json"
-    r = _post_with_retry(url, body, {"x-goog-api-key": key}, retries)
+    r = _post_with_retry(url, body, {"x-goog-api-key": key}, retries, timeout)
     _raise_for_status("Gemini", r)
-    data = r.json()
     try:
-        return "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
-    except (KeyError, IndexError) as e:
-        raise LLMError(f"Unexpected Gemini response: {str(data)[:300]}") from e
+        return "".join(p.get("text", "") for p in r.json()["candidates"][0]["content"]["parts"])
+    except (KeyError, IndexError, TypeError, ValueError) as e:
+        raise LLMError(f"Unexpected Gemini response: {r.text[:300]}") from e
 
 
 def _groq(system: str, messages: list[dict], temperature: float, json_mode: bool) -> str:
@@ -93,7 +98,10 @@ def _groq(system: str, messages: list[dict], temperature: float, json_mode: bool
         body["response_format"] = {"type": "json_object"}
     r = _post_with_retry("https://api.groq.com/openai/v1/chat/completions", body, {"Authorization": f"Bearer {key}"})
     _raise_for_status("Groq", r)
-    return r.json()["choices"][0]["message"]["content"]
+    try:
+        return r.json()["choices"][0]["message"]["content"] or ""
+    except (KeyError, IndexError, TypeError, ValueError) as e:
+        raise LLMError(f"Unexpected Groq response: {r.text[:300]}") from e
 
 
 def _mock(system: str, messages: list[dict], temperature: float, json_mode: bool) -> str:
@@ -129,10 +137,11 @@ def complete(system: str, messages: list[dict], temperature: float = 0.7, json_m
 
 def complete_json(system: str, messages: list[dict], temperature: float = 0.7) -> dict:
     text = complete(system, messages, temperature, json_mode=True)
+    match = re.search(r"\{.*\}", text, re.S)  # tolerate ```json fences
     try:
-        return json.loads(text)
-    except json.JSONDecodeError:
-        match = re.search(r"\{.*\}", text, re.S)  # tolerate ```json fences
-        if match:
-            return json.loads(match.group(0))
-        raise LLMError(f"Model did not return JSON: {text[:300]}")
+        data = json.loads(match.group(0) if match else text)
+    except json.JSONDecodeError as e:
+        raise LLMError(f"Model did not return JSON: {text[:300]}") from e
+    if not isinstance(data, dict):
+        raise LLMError(f"Model did not return JSON object: {text[:300]}")
+    return data

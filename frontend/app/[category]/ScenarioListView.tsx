@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import Notice from "@/components/Notice";
 import ScenarioCard from "@/components/ScenarioCard";
-import { api, type Category, type Scenario } from "@/lib/api";
+import { api, errorText, type Category, type Scenario } from "@/lib/api";
 import { loadLevels } from "@/lib/levels";
 import { getProgress, isUnlocked } from "@/lib/progress";
 
@@ -24,7 +24,7 @@ export default function ScenarioListView() {
         setMeta(cats.find((c) => c.id === category) ?? null);
       })
       .catch((e) => {
-        if (active) setError(String(e));
+        if (active) setError(errorText(e));
       });
     return () => {
       active = false;

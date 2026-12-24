@@ -2,13 +2,14 @@
 
 Run:  uvicorn main:app --reload --port 8000   (docs at http://localhost:8000/docs)
 """
+import logging
 import os
 from typing import Literal
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 load_dotenv()
 
@@ -16,6 +17,9 @@ import content  # noqa: E402
 import llm  # noqa: E402
 import prompts  # noqa: E402
 import scoring  # noqa: E402
+
+log = logging.getLogger("uvicorn.error")
+MAX_HISTORY_TEXT = 2000
 
 app = FastAPI(title="Practice Before It's Real API")
 app.add_middleware(
@@ -28,14 +32,27 @@ app.add_middleware(
 
 class Msg(BaseModel):
     role: Literal["player", "character"]
-    text: str = Field(max_length=2000)
+    text: str = Field(max_length=MAX_HISTORY_TEXT)
+
+    @field_validator("text")
+    @classmethod
+    def _clean(cls, v: str) -> str:
+        return scoring.clean_text(v)
 
 
 class ChatRequest(BaseModel):
     scenario_id: str
     history: list[Msg] = Field(default_factory=list, max_length=60)
-    message: str = Field(min_length=1, max_length=1000)
+    message: str = Field(min_length=1, max_length=1000)  # same limit as MAX_MESSAGE_LENGTH in frontend/lib/text.ts
     known_hits: list[str] = Field(default_factory=list, max_length=20)
+
+    @field_validator("message")
+    @classmethod
+    def _must_be_readable(cls, v: str) -> str:
+        v = scoring.clean_text(v)
+        if not scoring.has_visible_text(v):
+            raise ValueError("The message has no visible text")
+        return v
 
 
 class ChatResponse(BaseModel):
@@ -95,6 +112,12 @@ def _to_llm_messages(history: list[Msg]) -> list[dict]:
     return msgs
 
 
+def _ai_unavailable(e: llm.LLMError) -> HTTPException:
+    """Keep the provider's raw answer in the server log; the player never needs to see it."""
+    log.error("LLM call failed: %s", e)
+    return HTTPException(502, "The AI is not answering right now. Please try again in a moment.")
+
+
 def _complete_json_with_retry(system: str, messages: list[dict], temperature: float) -> dict:
     try:
         return llm.complete_json(system, messages, temperature=temperature)
@@ -144,7 +167,7 @@ def chat(req: ChatRequest):
     try:
         out = _complete_json_with_retry(system, llm_messages, temperature=0.4)
     except llm.LLMError as e:
-        raise HTTPException(502, str(e))
+        raise _ai_unavailable(e)
 
     all_ids = [i["concept_id"] for i in s["checklist"]]
     hits = set(scoring.validate_hits(s, out.get("checklist_hit", []), player_msgs))
@@ -163,7 +186,7 @@ def chat(req: ChatRequest):
         # Scam Defense: surviving the turn limit counts as a win. Negotiation ("judge"): let /api/evaluate decide.
         status = "ended" if s.get("timeout_result") == "judge" else "win"
     return ChatResponse(
-        reply=str(out.get("reply", "...")),
+        reply=scoring.as_text(out.get("reply"))[:MAX_HISTORY_TEXT] or "...",  # it comes back as history next turn
         meter=scoring.compute_meter(s, hits, status == "lose"),
         checklist_hit=[cid for cid in all_ids if cid in hits],
         status=status,
@@ -174,7 +197,7 @@ def chat(req: ChatRequest):
 def evaluate(req: EvaluateRequest):
     s, playbook = _load(req.scenario_id)
     history_dicts = [m.model_dump() for m in req.history]
-    player_msgs = [m["text"] for m in history_dicts if m["role"] == "player"]
+    player_msgs = [m["text"] for m in history_dicts if m["role"] == "player" and scoring.has_visible_text(m["text"])]
     all_ids = [i["concept_id"] for i in s["checklist"]]
 
     if not player_msgs:
@@ -205,7 +228,7 @@ def evaluate(req: EvaluateRequest):
             temperature=0,
         )
     except llm.LLMError as e:
-        raise HTTPException(502, str(e))
+        raise _ai_unavailable(e)
 
     raw_items = out.get("items", []) if isinstance(out.get("items"), list) else []
     raw_moments = out.get("key_moments", []) if isinstance(out.get("key_moments"), list) else []

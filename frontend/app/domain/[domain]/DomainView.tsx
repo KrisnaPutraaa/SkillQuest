@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import CategoryCard from "@/components/CategoryCard";
 import Notice from "@/components/Notice";
-import { api, type Category, type Scenario } from "@/lib/api";
+import { api, errorText, type Category, type Scenario } from "@/lib/api";
 import { findDomain } from "@/lib/domains";
 import { loadLevels } from "@/lib/levels";
 
@@ -34,7 +34,7 @@ export default function DomainView() {
         setLevels(Object.fromEntries(entries));
         setCategories(cats);
       } catch (e) {
-        if (active) setError(String(e));
+        if (active) setError(errorText(e));
       }
     })();
     return () => {

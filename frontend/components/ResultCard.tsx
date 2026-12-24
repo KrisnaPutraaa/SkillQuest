@@ -153,7 +153,7 @@ export default function ResultCard({
                       </span>
                     </div>
                     {m.quote && (
-                      <p className="mt-3 bg-bubble px-3 py-2 text-sm italic">&ldquo;{m.quote}&rdquo;</p>
+                      <p dir="auto" className="mt-3 bg-bubble px-3 py-2 text-sm italic">&ldquo;{m.quote}&rdquo;</p>
                     )}
                     <p className="mt-2.5 text-sm">{m.note}</p>
                     {m.better_reply && (
@@ -184,6 +184,7 @@ export default function ResultCard({
                 return (
                   <div key={idx} className={`flex flex-col ${isPlayer ? "items-end" : "items-start"}`}>
                     <p
+                      dir="auto"
                       className={`max-w-[85%] px-3.5 py-2.5 text-sm leading-snug [overflow-wrap:anywhere] whitespace-pre-wrap sm:max-w-[75%] ${
                         isPlayer
                           ? "rounded-[14px_14px_0_14px] bg-ink text-white"

@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import type { ChatMessage, Sms } from "@/lib/api";
+import { hasVisibleText, MAX_MESSAGE_LENGTH } from "@/lib/text";
 import SmsNotice from "./SmsNotice";
 
 // Middle column of the Game screen. Pure UI: the page owns the state and the API calls.
@@ -18,7 +19,7 @@ export default function ChatBox({
   messages: ChatMessage[];
   characterName: string;
   sms?: Sms; // shown right after the opening message
-  onSend: (text: string) => void;
+  onSend: (text: string) => Promise<boolean>; // false = not sent, so the text goes back in the input
   onEnd: () => void;
   busy: boolean;
   disabled: boolean;
@@ -28,17 +29,21 @@ export default function ChatBox({
   const log = useRef<HTMLDivElement>(null);
   const turnsLeft = Math.max(0, maxTurns - messages.filter((m) => m.role === "player").length);
 
+  const length = text.trim().length;
+  const tooLong = length > MAX_MESSAGE_LENGTH;
+  const canSend = !busy && !disabled && !tooLong && hasVisibleText(text);
+
   useEffect(() => {
     // Scroll the log only, so the page itself never jumps.
     log.current?.scrollTo({ top: log.current.scrollHeight });
   }, [messages, busy]);
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (!canSend) return;
     const t = text.trim();
-    if (!t || busy || disabled) return;
-    onSend(t);
     setText("");
+    if (!(await onSend(t))) setText((now) => now || t);
   }
 
   return (
@@ -61,6 +66,7 @@ export default function ChatBox({
           {messages.map((m, i) => (
             <Fragment key={i}>
               <p
+                dir="auto"
                 className={`max-w-[85%] px-3.5 py-2.5 leading-snug [overflow-wrap:anywhere] whitespace-pre-wrap sm:max-w-[70%] ${
                   m.role === "player"
                     ? "self-end rounded-[14px_14px_0_14px] bg-ink text-white"
@@ -77,16 +83,25 @@ export default function ChatBox({
         </div>
       </div>
 
+      {tooLong && (
+        <p id="too-long" role="alert" className="border-t px-4 pt-3 text-sm font-bold sm:px-6">
+          That&apos;s too long to send. The limit is {MAX_MESSAGE_LENGTH.toLocaleString("en")} characters (now{" "}
+          {length.toLocaleString("en")}).
+        </p>
+      )}
       <form onSubmit={submit} className="flex gap-2 border-t px-4 py-3 sm:px-6">
         <input
+          dir="auto"
           aria-label="Your reply"
+          aria-invalid={tooLong}
+          aria-describedby={tooLong ? "too-long" : undefined}
           className="min-h-11 min-w-0 flex-1 border-2 border-ink bg-paper px-3 text-base placeholder:text-ink-muted focus-visible:outline-offset-0 focus-visible:outline-brand disabled:border-line"
           placeholder={disabled ? "This chat is over" : `Reply to ${characterName}`}
           value={text}
           onChange={(e) => setText(e.target.value)}
           disabled={disabled}
         />
-        <button className="btn btn-solid disabled:cursor-not-allowed disabled:opacity-40" disabled={busy || disabled || !text.trim()}>
+        <button className="btn btn-solid disabled:cursor-not-allowed disabled:opacity-40" disabled={!canSend}>
           Send
         </button>
       </form>
