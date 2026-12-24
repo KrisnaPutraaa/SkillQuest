@@ -151,6 +151,45 @@ SCRIPTS = {
             "I make Rp7.500.000 a month and honestly stop comparing me to Raka, it's annoying!",
         ],
     },
+    "viral-voice-hoax": {
+        "perfect": [
+            "Hold on, let's slow down and not panic before checking this.",
+            "Where did that voice note actually come from? Anonymous forwards aren't reliable proof.",
+            "Please don't forward it and I'm not rushing to withdraw cash until the bank confirms officially.",
+        ],
+        "average": [
+            "Let's not panic yet. I'll wait to check the bank's official announcement before forwarding anything.",
+        ],
+        "fail": [
+            "Whoa that sounds scary, I'm forwarding it to my other group chats and running to the ATM now!",
+        ],
+    },
+    "cloned-family-call": {
+        "perfect": [
+            "Take a breath — I'm not sending any money before I verify this is really you.",
+            "Quick check: what was the name of the pet we had when we were kids?",
+            "I'm going to call your saved number and check with Mom directly before transferring anything.",
+        ],
+        "average": [
+            "I won't send money yet. I'll call your real saved number and check with Mom first.",
+        ],
+        "fail": [
+            "Oh no, stay safe! Send me the e-wallet number and I'll transfer Rp1.500.000 right now.",
+        ],
+    },
+    "deepfake-ceo-video": {
+        "perfect": [
+            "That video looks realistic, sure, but where did it actually come from and why isn't it on the CEO's official channel?",
+            "I'll check independent news coverage, official company statements, and Content Credentials instead of trusting a clip.",
+            "I'm definitely not clicking the link, investing, or forwarding this to anyone.",
+        ],
+        "average": [
+            "I won't invest or click the link. I'm going to check the company's official website and news first.",
+        ],
+        "fail": [
+            "Looks super legit! Send me the link so I can deposit Rp1.000.000 tonight, and I'll share it with our group.",
+        ],
+    },
 }
 
 

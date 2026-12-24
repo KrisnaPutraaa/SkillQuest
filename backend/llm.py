@@ -99,14 +99,8 @@ def _groq(system: str, messages: list[dict], temperature: float, json_mode: bool
 def _mock(system: str, messages: list[dict], temperature: float, json_mode: bool) -> str:
     """Canned answers so the frontend can be built without an API key."""
     if "JUDGE" in system:
-        return json.dumps({
-            "items": [],
-            "result": "win",
-            "summary": "(mock) Add a real API key in backend/.env to get tailored coaching and mistake highlights.",
-            "tips": ["(mock) Add an API key for real feedback."],
-            "red_flags_spotted": [],
-            "key_moments": [],
-        })
+        return json.dumps({"items": [], "result": "win", "tips": ["(mock) Add an API key for real feedback."],
+                           "red_flags_spotted": []})
     return json.dumps({"reply": "(mock) Hello! Please send me the code we just sent you, quickly.",
                        "meter": 60, "checklist_hit": [], "status": "ongoing"})
 

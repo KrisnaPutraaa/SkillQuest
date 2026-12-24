@@ -29,3 +29,24 @@ def test_public_scenario_hides_timeout_result():
     s = content.get_scenario("marketplace-laptop")
     assert "timeout_result" not in content.public_scenario(s)
     assert "min_turns" not in content.public_scenario(s)
+
+
+def test_deepfake_verification_scenarios_are_valid_and_live():
+    cats = {c["id"]: c for c in content.get_categories()}
+    assert cats["deepfake-verification"]["status"] == "live"
+    pb = content.get_playbook("deepfake-verification")
+    assert pb and len(pb["concepts"]) == 6
+    assert all(src["url"].startswith("https://") and "TODO" not in src["url"] for src in pb["sources"])
+    ids = {c["id"] for c in pb["concepts"]}
+    scenarios = content.list_scenarios("deepfake-verification")
+    assert [s["level"] for s in scenarios] == [1, 2, 3]
+    for s in scenarios:
+        assert s["category_id"] == "deepfake-verification"
+        assert s.get("timeout_result") == "judge"
+        assert s.get("lose_patterns") == []
+        assert s.get("min_turns") == 3
+        assert sum(i["points"] for i in s["checklist"]) == 100
+        assert all(i["concept_id"] in ids for i in s["checklist"])
+        pub = content.public_scenario(s)
+        assert "hidden_goal" not in pub["character"]
+        assert "debrief" not in pub

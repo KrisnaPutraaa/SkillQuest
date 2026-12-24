@@ -18,6 +18,8 @@ def _spotted_meaning(category_id: str) -> str:
         return "counterpart interests, limits, or leverage points the player uncovered or used"
     if category_id == "boundary-setting":
         return "guilt trips, urgency, or pressure tactics the player noticed and handled"
+    if category_id == "deepfake-verification":
+        return "AI manipulation cues, missing provenance, or panic tactics the player spotted"
     return "key tactics or warning signs the player called out"
 
 

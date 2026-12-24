@@ -154,7 +154,10 @@ def test_player_language_is_right_for_every_manual_eval_script():
     from scripts.manual_eval import SCRIPTS
 
     for scenario_id, scripts in SCRIPTS.items():
-        english = scenario_id in ("friend-borrows-money", "boss-weekend-work", "nosy-family-dinner")
+        english = scenario_id in (
+            "friend-borrows-money", "boss-weekend-work", "nosy-family-dinner",
+            "viral-voice-hoax", "cloned-family-call", "deepfake-ceo-video",
+        )
         for script in scripts.values():
             for message in script:
                 assert scoring.player_language([message]) == ("English" if english else "Indonesian"), message

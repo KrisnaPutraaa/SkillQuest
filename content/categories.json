@@ -77,7 +77,7 @@
     "icon": "scan",
     "description": "Verify suspicious voice notes, cloned calls, and viral hoaxes before reacting.",
     "meter_label": "Truth",
-    "status": "coming_soon"
+    "status": "live"
   },
   {
     "id": "fact-checking",
