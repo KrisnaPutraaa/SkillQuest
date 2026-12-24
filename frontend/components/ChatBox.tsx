@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import type { ChatMessage } from "@/lib/api";
+import { Fragment, useEffect, useRef, useState } from "react";
+import type { ChatMessage, Sms } from "@/lib/api";
+import SmsNotice from "./SmsNotice";
 
 // Middle column of the Game screen. Pure UI: the page owns the state and the API calls.
 export default function ChatBox({
   messages,
   characterName,
+  sms,
   onSend,
   onEnd,
   busy,
@@ -15,6 +17,7 @@ export default function ChatBox({
 }: {
   messages: ChatMessage[];
   characterName: string;
+  sms?: Sms; // shown right after the opening message
   onSend: (text: string) => void;
   onEnd: () => void;
   busy: boolean;
@@ -56,17 +59,19 @@ export default function ChatBox({
         {/* mt-auto keeps a short chat next to the input, like a real messenger */}
         <div className="mt-auto flex flex-col gap-2.5">
           {messages.map((m, i) => (
-            <p
-              key={i}
-              className={`max-w-[85%] px-3.5 py-2.5 leading-snug [overflow-wrap:anywhere] whitespace-pre-wrap sm:max-w-[70%] ${
-                m.role === "player"
-                  ? "self-end rounded-[14px_14px_0_14px] bg-ink text-white"
-                  : "self-start rounded-[14px_14px_14px_0] bg-bubble"
-              }`}
-            >
-              <span className="sr-only">{m.role === "player" ? "You: " : `${characterName}: `}</span>
-              {m.text}
-            </p>
+            <Fragment key={i}>
+              <p
+                className={`max-w-[85%] px-3.5 py-2.5 leading-snug [overflow-wrap:anywhere] whitespace-pre-wrap sm:max-w-[70%] ${
+                  m.role === "player"
+                    ? "self-end rounded-[14px_14px_0_14px] bg-ink text-white"
+                    : "self-start rounded-[14px_14px_14px_0] bg-bubble"
+                }`}
+              >
+                <span className="sr-only">{m.role === "player" ? "You: " : `${characterName}: `}</span>
+                {m.text}
+              </p>
+              {i === 0 && sms && <SmsNotice sms={sms} />}
+            </Fragment>
           ))}
           {busy && <p className="text-sm text-ink-muted">{characterName} is typing…</p>}
         </div>

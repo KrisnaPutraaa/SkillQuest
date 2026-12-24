@@ -1,5 +1,6 @@
 import type { ChatMessage, EvaluateResponse, KeyMoment, Scenario } from "@/lib/api";
 import Portrait from "./Portrait";
+import SmsNotice from "./SmsNotice";
 
 function Notes({ title, items }: { title: string; items: string[] }) {
   if (items.length === 0) return null;
@@ -172,7 +173,8 @@ export default function ResultCard({
         {history.length > 0 && (
           <details className="border-t pt-5 lg:col-span-2">
             <summary className="cursor-pointer text-xl font-extrabold [font-stretch:78%]">
-              Review your chat ({history.filter((h) => h.role === "player").length} messages sent)
+              Review your chat ({history.filter((h) => h.role === "player").length}{" "}
+              {playerTurnNum.size === 1 ? "message" : "messages"} sent)
             </summary>
             <div className="mt-4 max-w-3xl space-y-3">
               {history.map((msg, idx) => {
@@ -206,6 +208,11 @@ export default function ResultCard({
                         </div>
                       );
                     })}
+                    {idx === 0 && scenario.sms && (
+                      <div className="mt-3 flex w-full flex-col text-sm">
+                        <SmsNotice sms={scenario.sms} />
+                      </div>
+                    )}
                   </div>
                 );
               })}
