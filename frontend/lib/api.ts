@@ -25,10 +25,13 @@ export type ScenarioCard = {
 
 export type Concept = { id: string; name: string; summary: string };
 
+export type Sms = { from: string; text: string };
+
 export type Scenario = ScenarioCard & {
   character: { name: string; role: string; avatar?: string };
   mission: { objective: string; situation: string };
   opening_message: string;
+  sms?: Sms;
   checklist: { concept_id: string; name: string; hint: string; points: number }[];
   max_turns: number;
   meter_label: string;

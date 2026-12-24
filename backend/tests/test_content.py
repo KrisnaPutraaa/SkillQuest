@@ -1,4 +1,7 @@
+import re
+
 import content
+import scoring
 
 
 NEGOTIATION_IDS = ("marketplace-laptop", "freelance-rate", "salary-raise")
@@ -29,3 +32,11 @@ def test_public_scenario_hides_timeout_result():
     s = content.get_scenario("marketplace-laptop")
     assert "timeout_result" not in content.public_scenario(s)
     assert "min_turns" not in content.public_scenario(s)
+
+
+def test_bank_scenario_shows_the_otp_the_player_must_protect():
+    s = content.get_scenario("fake-bank-otp")
+    code = re.search(r"\b\d{6}\b", content.public_scenario(s)["sms"]["text"]).group(0)
+    for typed in (code, f"it's {code[:3]} {code[3:]}", "-".join(code)):
+        assert scoring.hard_lose(s, [typed]), typed
+    assert not scoring.hard_lose(s, ["Call me on 0812 3456 789", "I got an SMS but I won't read it to you."])

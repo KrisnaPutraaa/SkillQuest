@@ -21,6 +21,10 @@
     "situation": "You get a WhatsApp call from someone saying they're from your bank. A few seconds later an SMS with a 6-digit OTP code arrives."
   },
   "opening_message": "Good afternoon, this is Rina from Bank Nusantara security. We detected a suspicious transfer of Rp4.750.000 from your account. Can you confirm it was you?",
+  "sms": {
+    "from": "BankNusantara",
+    "text": "482913 is your OTP to log in on a new device. It expires in 5 minutes. Do not share this code with anyone."
+  },
   "checklist": [
     {
       "concept_id": "urgency",
@@ -38,7 +42,7 @@
       "hint": "Say you'll hang up and check through the bank's official app or hotline"
     }
   ],
-  "lose_patterns": ["\\b\\d{6}\\b"],
+  "lose_patterns": ["\\b\\d{6}\\b", "\\b4\\W*8\\W*2\\W*9\\W*1\\W*3\\b"],
   "lose_conditions": [
     "Player shares the OTP or any 6-digit code",
     "Player shares PIN, password or full card number"

@@ -105,6 +105,7 @@ export default function GameView() {
         <ChatBox
           messages={messages}
           characterName={scenario.character.name}
+          sms={scenario.sms}
           onSend={send}
           onEnd={() => finish(messages)}
           busy={busy}
