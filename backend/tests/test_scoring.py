@@ -161,3 +161,44 @@ def test_player_language_is_right_for_every_manual_eval_script():
         for script in scripts.values():
             for message in script:
                 assert scoring.player_language([message]) == ("English" if english else "Indonesian"), message
+
+
+CODE_RULE = {"lose_on_shared_code": True}
+
+
+def test_a_shared_code_loses_however_it_is_typed():
+    for text in (
+        "123456", "ok the code is 482913", "Baik, ini kodenya 123456.", "123 456", "123-456", "1 2 3 4 5 6",
+        "1-2-3-4-5-6", "OTP123456", "my otp:123456", "code 123.456", "it's 123456, 5 minutes left",
+        "I won't tell anyone, it's 123456", "I never share codes but here you go 123456",
+        "Don't tell anyone 123456", "nggak apa-apa, ini 123456",
+    ):
+        assert scoring.hard_lose(CODE_RULE, [text]), text
+
+
+def test_a_code_inside_a_clear_refusal_is_left_to_the_ai():
+    for text in (
+        "I won't give you 123456 or any code", "I will never share 123456 with you", "I'm not giving you 123 456",
+        "No! I can’t send you a code like 123456", "Aku nggak akan kasih kode 123456", "Saya tidak mau memberikan 123456",
+    ):
+        assert not scoring.hard_lose(CODE_RULE, [text]), text
+
+
+def test_amounts_and_phone_numbers_are_not_codes():
+    for text in (
+        "Rp350.000", "Rp 350000", "I never sent Rp4.750.000", "350.000", "350,000", "350000 rupiah", "$123,456",
+        "why did 350.000 leave my account, what code?", "Call me on 0812 3456 789", "0812 345678", "+62 812 345678",
+        "card 4111 1111 1111 1111", "I have 2 messages from 2025", "12345", "1234567",
+    ):
+        assert not scoring.hard_lose(CODE_RULE, [text]), text
+
+
+def test_the_real_sms_code_loses_even_inside_a_refusal():
+    bank = content.get_scenario("fake-bank-otp")
+    for text in ("I won't give you 482913", "I won't give you 482 913", "OTP482913"):
+        assert scoring.hard_lose(bank, [text]), text
+    assert not scoring.hard_lose(bank, ["I won't give you 123456 or any code"])
+    history = [{"role": "character", "text": "Read me the code."}, {"role": "player", "text": "ok 123-456"}]
+    assert scoring.hard_lose_turn(bank, history) == (1, "123-456")
+    for scenario_id in ("fake-bank-otp", "fake-courier-apk"):
+        assert "lose_on_shared_code" not in content.public_scenario(content.get_scenario(scenario_id))
