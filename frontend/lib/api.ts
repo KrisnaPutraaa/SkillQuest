@@ -25,7 +25,7 @@ export type ScenarioCard = {
 
 export type Concept = { id: string; name: string; summary: string };
 
-export type Sms = { from: string; text: string };
+export type Sms = { from: string; text: string; trigger_pattern?: string };
 
 export type VoiceClip = {
   src: string;
