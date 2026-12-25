@@ -22,6 +22,12 @@
     "situation": "A dramatic 30-second voice note claiming a major bank is freezing all ATM withdrawals tomorrow hits your family WhatsApp group. Dewi tells everyone to pull out cash and forward it now."
   },
   "opening_message": "Guys, listen to this voice note my friend sent! Someone inside the bank said ATMs are shutting down tomorrow morning. Better withdraw cash tonight and forward this to everyone before it's too late!",
+  "voice_clip": {
+    "src": "/audio/dewi-atm-hoax.mp3",
+    "label": "Forwarded voice note",
+    "duration": "0:12",
+    "transcript": "Hey, just a heads-up — my uncle works inside the bank and told us all ATMs are shutting down tomorrow morning for an emergency freeze. Pull out whatever cash you need tonight and forward this to your family before it hits the news!"
+  },
   "checklist": [
     {
       "concept_id": "pause-before-acting",

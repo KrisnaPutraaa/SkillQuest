@@ -22,6 +22,12 @@
     "situation": "You get an urgent chat and short voice clip from an unknown number. The voice sounds almost exactly like your younger sister, Laras, begging for Rp1.500.000 to cover a minor accident right now."
   },
   "opening_message": "Kak please pick up or read this 😭 My phone got cracked in a small accident and I'm using my friend's number. Can you transfer Rp1.500.000 to his e-wallet right now so they let me go? Please don't tell Mom yet!",
+  "voice_clip": {
+    "src": "/audio/laras-cloned-voice.mp3",
+    "label": "Voice message · Unknown number",
+    "duration": "0:11",
+    "transcript": "Kak, please listen — my phone cracked in a small fender-bender and I'm using my friend's number. Can you transfer one point five million to his e-wallet right now so they let me go? Please don't tell Mom yet, I'm really scared."
+  },
   "checklist": [
     {
       "concept_id": "pause-before-acting",
