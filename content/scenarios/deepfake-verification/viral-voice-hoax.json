@@ -25,7 +25,7 @@
   "voice_clip": {
     "src": "/audio/dewi-atm-hoax.mp3",
     "label": "Forwarded voice note",
-    "duration": "0:12",
+    "duration": "0:13",
     "transcript": "Hey, just a heads-up — my uncle works inside the bank and told us all ATMs are shutting down tomorrow morning for an emergency freeze. Pull out whatever cash you need tonight and forward this to your family before it hits the news!"
   },
   "checklist": [

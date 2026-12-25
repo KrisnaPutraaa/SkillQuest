@@ -66,5 +66,6 @@ def test_deepfake_verification_scenarios_are_valid_and_live():
         pub = content.public_scenario(s)
         assert "hidden_goal" not in pub["character"]
         assert "debrief" not in pub
-        clip = pub.get("voice_clip")
-        assert clip and clip["src"].startswith("/audio/") and clip["label"] and clip["transcript"]
+        media = pub.get("video_clip") or pub.get("voice_clip")
+        assert media and media["label"] and media["transcript"]
+        assert media["src"].startswith(("/audio/", "/video/"))

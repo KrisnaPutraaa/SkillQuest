@@ -1,9 +1,10 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState } from "react";
-import type { ChatMessage, Sms, VoiceClip } from "@/lib/api";
+import type { ChatMessage, Sms, VideoClip, VoiceClip } from "@/lib/api";
 import { hasVisibleText, MAX_MESSAGE_LENGTH } from "@/lib/text";
 import SmsNotice from "./SmsNotice";
+import VideoClipCard from "./VideoClipCard";
 import VoiceNote from "./VoiceNote";
 
 function isSmsTriggered(messages: ChatMessage[], sms?: Sms): boolean {
@@ -27,6 +28,7 @@ export default function ChatBox({
   characterName,
   sms,
   voiceClip,
+  videoClip,
   onSend,
   onEnd,
   busy,
@@ -37,6 +39,7 @@ export default function ChatBox({
   characterName: string;
   sms?: Sms; // slides in and stays pinned on top when triggered; never sent to the AI
   voiceClip?: VoiceClip; // shown right after the opening message; never sent to the AI
+  videoClip?: VideoClip; // shown right after the opening message; never sent to the AI
   onSend: (text: string) => Promise<boolean>; // false = not sent, so the text goes back in the input
   onEnd: () => void;
   busy: boolean;
@@ -100,7 +103,8 @@ export default function ChatBox({
                 <span className="sr-only">{m.role === "player" ? "You: " : `${characterName}: `}</span>
                 {m.text}
               </p>
-              {i === 0 && voiceClip && <VoiceNote clip={voiceClip} />}
+              {i === 0 && videoClip && <VideoClipCard clip={videoClip} />}
+              {i === 0 && !videoClip && voiceClip && <VoiceNote clip={voiceClip} />}
             </Fragment>
           ))}
           {busy && <p className="text-sm text-ink-muted">{characterName} is typing…</p>}

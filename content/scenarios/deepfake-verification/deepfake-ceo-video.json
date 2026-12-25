@@ -22,10 +22,11 @@
     "situation": "Galih sends you a crisp, realistic video of a famous tech CEO announcing an exclusive 'doubled-return AI fund' closing tonight. The lip-sync looks convincing and there's an official logo in the corner."
   },
   "opening_message": "Bro, you have to watch this clip! The CEO just announced an exclusive AI fund that doubles deposits for early signups — look how legit his face and voice are, straight from the launch. Spots close tonight, want the link?",
-  "voice_clip": {
-    "src": "/audio/galih-ceo-pitch.mp3",
-    "label": "Forwarded audio excerpt",
-    "duration": "0:11",
+  "video_clip": {
+    "src": "/video/galih-ceo-pitch.mp4",
+    "poster": "/video/galih-ceo-poster.png",
+    "label": "Forwarded video clip",
+    "duration": "0:15",
     "transcript": "For the next twelve hours only, early members who join our new AI growth fund will receive doubled returns within seven days. Spots close at midnight — use the private launch link shared with this message."
   },
   "checklist": [
