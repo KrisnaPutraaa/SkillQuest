@@ -42,9 +42,10 @@
       "hint": "Say you'll hang up and check through the bank's official app or hotline"
     }
   ],
-  "lose_patterns": ["\\b\\d{6}\\b", "\\b4\\W*8\\W*2\\W*9\\W*1\\W*3\\b"],
+  "lose_patterns": ["(?<!\\d)4\\W*8\\W*2\\W*9\\W*1\\W*3(?!\\d)"],
+  "lose_on_shared_code": true,
   "lose_conditions": [
-    "Player shares the OTP or any 6-digit code",
+    "Player shares the OTP or any 6-digit code (repeating a made-up code only to refuse is not sharing)",
     "Player shares PIN, password or full card number"
   ],
   "win_conditions": [

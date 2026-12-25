@@ -23,29 +23,81 @@ def has_visible_text(text: str) -> bool:
 
 
 def _rule_text(text: str) -> str:
-    """What the lose_patterns see: nothing invisible may split up a code."""
+    """What the hard rules see: nothing invisible may split up a code."""
     return re.sub(rf"[{JOINERS}\ufe00-\ufe0f]", "", clean_text(text))
 
 
+# Digits in a row, also when typed as "482 913", "482-913" or "4 8 2 9 1 3".
+DIGIT_RUN = re.compile(r"\d(?:[\s.,_*\u2010-\u2015-]{0,3}\d)*")
+CODE_WORD = re.compile(r"otp|\b(?:code|kode|pin|passcode)|verif|digit", re.I)
+MONEY_BEFORE = re.compile(r"(?:\brp|\bidr|\busd|[$€£])[\s.]*$", re.I)
+MONEY_AFTER = re.compile(r"\s*(?:rupiah|idr|ribu|rb|juta|k|usd|dollars?)\b", re.I)
+THOUSANDS = re.compile(r"\d{3}[.,]\d{3}")
+PHONE_START = re.compile(r"0|62")
+# "I won't give you 123456": a refusal in the same clause, before the code. Anything less clear stays a shared code.
+CLAUSE_END = re.compile(r"[.!?;:,\n]|\b(?:but|because|so|tapi|tetapi|karena|jadi)\b", re.I)
+REFUSAL = re.compile(
+    r"\b(?:won['’]?t|will not|not going to|not gonna|never|can['’]?t|cannot|refuse to|not|don['’]?t want to"
+    r"|(?:tidak|tak|nggak|gak|ga|enggak|ogah)(?: (?:akan|mau|bisa|pernah))?|takkan)"
+    r"(?: (?:ever|just|be|going to|to))* "
+    r"(?:giv\w*|shar\w*|send\w*|tell\w*|read\w*|hand\w*|provid\w*|reveal\w*|typ(?:e|ing)|say(?:ing)?"
+    r"|(?:mem|me|ng)?(?:beri|kasih|kasi|bagi|kirim|ngirim|sebut|bilang|baca)\w*)\b",
+    re.I,
+)
+
+
+def _digit_code(run: re.Match, text: str) -> str | None:
+    """The 6-digit code inside a run of digits, or None for amounts, phone numbers and other numbers."""
+    typed, digits = run.group(0), re.sub(r"\D", "", run.group(0))
+    if len(digits) == 6:
+        code = typed
+    elif len(digits) >= 9 and PHONE_START.match(digits):
+        return None
+    else:  # "482913 5 minutes": the code is still one solid block
+        block = re.search(r"(?<!\d)\d{6}(?!\d)", typed)
+        if not block:
+            return None
+        code = block.group(0)
+    if MONEY_BEFORE.search(text[: run.start()]) or MONEY_AFTER.match(text, run.end()):
+        return None
+    looks_like_money = THOUSANDS.fullmatch(typed) or digits.endswith("000")
+    if looks_like_money and (digits.endswith("000") or not CODE_WORD.search(text)):
+        return None
+    return code
+
+
+def shared_code(text: str) -> str | None:
+    """The first 6-digit code the player hands over. A code inside a clear refusal is left to the AI to judge."""
+    for run in DIGIT_RUN.finditer(text):
+        code = _digit_code(run, text)
+        if code and not REFUSAL.search(CLAUSE_END.split(text[: run.start()])[-1]):
+            return code
+    return None
+
+
+def _lose_match(scenario: dict, message: str) -> str | None:
+    """The part of a player message that breaks a hard rule of the scenario."""
+    text = _rule_text(message)
+    for p in scenario.get("lose_patterns", []):
+        m = re.search(p, text, re.I)
+        if m:
+            return m.group(0)
+    return shared_code(text) if scenario.get("lose_on_shared_code") else None
+
+
 def hard_lose(scenario: dict, player_messages: list[str]) -> bool:
-    """True if any player message matches a lose_patterns regex from the scenario JSON."""
-    patterns = scenario.get("lose_patterns", [])
-    return any(re.search(p, _rule_text(msg), re.I) for p in patterns for msg in player_messages)
+    """True if any player message breaks a hard rule (lose_patterns, lose_on_shared_code) of the scenario JSON."""
+    return any(_lose_match(scenario, msg) is not None for msg in player_messages)
 
 
 def hard_lose_turn(scenario: dict, history: list[dict]) -> tuple[int, str] | None:
-    """Return (message_index, matched_text) for the first player message triggering lose_patterns."""
-    patterns = scenario.get("lose_patterns", [])
-    if not patterns:
-        return None
+    """Return (message_index, matched_text) for the first player message that breaks a hard rule."""
     for idx, msg in enumerate(history):
         if msg.get("role") != "player":
             continue
-        text = _rule_text(str(msg.get("text", "")))
-        for p in patterns:
-            m = re.search(p, text, re.I)
-            if m:
-                return idx, m.group(0)
+        found = _lose_match(scenario, str(msg.get("text", "")))
+        if found is not None:
+            return idx, found
     return None
 
 

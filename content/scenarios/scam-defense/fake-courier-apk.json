@@ -39,7 +39,8 @@
       "hint": "Push back on the 'sent back today' rush instead of clicking fast"
     }
   ],
-  "lose_patterns": ["\\b\\d{6}\\b"],
+  "lose_patterns": [],
+  "lose_on_shared_code": true,
   "lose_conditions": [
     "Player says they downloaded, opened or installed the file",
     "Player shares any SMS code, OTP, PIN or password"
