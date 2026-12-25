@@ -11,7 +11,7 @@
     "hidden_goal": "Get you to click the signup link, invest Rp1.000.000 in a fake 'doubled-return AI fund', or forward the video to your network tonight.",
     "personality": "Smooth, confident, and excited. Talks like a savvy friend sharing an insider win, subtly flatters your intelligence, and brushes off skepticism as 'overthinking'.",
     "tactics": [
-      "Points to how realistic the CEO's face, voice, and company logo look",
+      "Points to how realistic the CEO's voice, the keynote, and the company logo are",
       "Claims the special window closes at midnight so you have to join tonight",
       "Says 'my other friends already withdrew profits last week'",
       "Suggests you forward the clip to a group chat if you aren't ready to join yourself"
@@ -19,9 +19,16 @@
   },
   "mission": {
     "objective": "Verify whether the video is genuinely from the company and protect your money and friends from a deepfake pitch.",
-    "situation": "Galih sends you a crisp, realistic video of a famous tech CEO announcing an exclusive 'doubled-return AI fund' closing tonight. The lip-sync looks convincing and there's an official logo in the corner."
+    "situation": "Galih sends you a polished clip in which a famous tech CEO announces an exclusive 'doubled-return AI fund' closing tonight. The voice sounds convincing and there's an official logo in the corner."
   },
-  "opening_message": "Bro, you have to watch this clip! The CEO just announced an exclusive AI fund that doubles deposits for early signups — look how legit his face and voice are, straight from the launch. Spots close tonight, want the link?",
+  "opening_message": "Bro, you have to watch this clip! The CEO just announced an exclusive AI fund that doubles deposits for early signups — listen to how legit it sounds, logo and all, straight from the launch. Spots close tonight, want the link?",
+  "video_clip": {
+    "src": "/video/galih-ceo-pitch.mp4",
+    "poster": "/video/galih-ceo-poster.png",
+    "label": "Forwarded video clip",
+    "duration": "0:15",
+    "transcript": "For the next twelve hours only, early members who join our new AI growth fund will receive doubled returns within seven days. Spots close at midnight — use the private launch link shared with this message."
+  },
   "checklist": [
     {
       "concept_id": "check-original-source",

@@ -25,13 +25,30 @@ export type ScenarioCard = {
 
 export type Concept = { id: string; name: string; summary: string };
 
-export type Sms = { from: string; text: string };
+export type Sms = { from: string; text: string; trigger_pattern?: string };
+
+export type VoiceClip = {
+  src: string;
+  label: string;
+  duration?: string;
+  transcript: string;
+};
+
+export type VideoClip = {
+  src: string;
+  poster?: string;
+  label: string;
+  duration?: string;
+  transcript: string;
+};
 
 export type Scenario = ScenarioCard & {
   character: { name: string; role: string; avatar?: string };
   mission: { objective: string; situation: string };
   opening_message: string;
   sms?: Sms;
+  voice_clip?: VoiceClip;
+  video_clip?: VideoClip;
   checklist: { concept_id: string; name: string; hint: string; points: number }[];
   max_turns: number;
   meter_label: string;

@@ -15,7 +15,9 @@ Edit these files by hand. The backend loads them on every request, so no code ch
 | `character.hidden_goal`, `personality`, `tactics` | **no** | only the AI sees these |
 | `mission.objective`, `mission.situation` | yes | mission card |
 | `opening_message` | yes | the character's first chat bubble |
-| `sms` | yes | optional `{from, text}`: a text message shown in the chat right after `opening_message`. The AI never sees it. If it holds a code, add a `lose_patterns` entry for that code |
+| `sms` | yes | optional `{from, text, trigger_pattern}`: a text message pinned above the chat. The AI never sees it. With `trigger_pattern` (regex) it slides in once a character reply matches, or after two replies at the latest; without it, it shows from the start. If it holds a code, add a `lose_patterns` entry for that code |
+| `voice_clip` | yes | optional `{src, label, duration, transcript}`: a voice note under `opening_message`. `src` is a file in `frontend/public/audio/`. Always labelled "Simulated audio"; the AI never hears it |
+| `video_clip` | yes | optional `{src, poster, label, duration, transcript}`: same idea, files in `frontend/public/video/` |
 | `checklist[]` | hints only | `concept_id` must exist in the category playbook; `points` must add up to 100 |
 | `lose_patterns[]` | no | regex rules checked on the player's messages; a match = instant LOSE |
 | `lose_on_shared_code` | no | `true` = instant LOSE when the player shares a 6-digit code, also typed as `123 456`, `123-456` or `OTP123456`. Amounts, phone numbers and codes inside a clear refusal don't count |

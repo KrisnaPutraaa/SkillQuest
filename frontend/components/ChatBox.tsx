@@ -1,15 +1,34 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState } from "react";
-import type { ChatMessage, Sms } from "@/lib/api";
+import type { ChatMessage, Sms, VideoClip, VoiceClip } from "@/lib/api";
 import { hasVisibleText, MAX_MESSAGE_LENGTH } from "@/lib/text";
 import SmsNotice from "./SmsNotice";
+import VideoClipCard from "./VideoClipCard";
+import VoiceNote from "./VoiceNote";
+
+function isSmsTriggered(messages: ChatMessage[], sms?: Sms): boolean {
+  if (!sms) return false;
+  if (!sms.trigger_pattern) return true;
+  let re: RegExp | null = null;
+  try {
+    re = new RegExp(sms.trigger_pattern, "i");
+  } catch {
+    re = null;
+  }
+  const characterFollowUps = messages.filter((m, i) => i > 0 && m.role === "character");
+  if (re && characterFollowUps.some((m) => re.test(m.text))) return true;
+  // Safety fallback: show after 2 character replies so indirect phrasing never hides the OTP moment.
+  return characterFollowUps.length >= 2;
+}
 
 // Middle column of the Game screen. Pure UI: the page owns the state and the API calls.
 export default function ChatBox({
   messages,
   characterName,
   sms,
+  voiceClip,
+  videoClip,
   onSend,
   onEnd,
   busy,
@@ -18,7 +37,9 @@ export default function ChatBox({
 }: {
   messages: ChatMessage[];
   characterName: string;
-  sms?: Sms; // shown right after the opening message
+  sms?: Sms; // slides in and stays pinned on top when triggered; never sent to the AI
+  voiceClip?: VoiceClip; // shown right after the opening message; never sent to the AI
+  videoClip?: VideoClip; // shown right after the opening message; never sent to the AI
   onSend: (text: string) => Promise<boolean>; // false = not sent, so the text goes back in the input
   onEnd: () => void;
   busy: boolean;
@@ -28,6 +49,7 @@ export default function ChatBox({
   const [text, setText] = useState("");
   const log = useRef<HTMLDivElement>(null);
   const turnsLeft = Math.max(0, maxTurns - messages.filter((m) => m.role === "player").length);
+  const showSms = isSmsTriggered(messages, sms);
 
   const length = text.trim().length;
   const tooLong = length > MAX_MESSAGE_LENGTH;
@@ -60,6 +82,11 @@ export default function ChatBox({
         </button>
       </div>
 
+      {/* Pinned top slot: slides in once triggered and stays visible as the chat scrolls */}
+      <div className="relative overflow-hidden">
+        {sms && showSms && <SmsNotice sms={sms} />}
+      </div>
+
       <div ref={log} role="log" className="flex flex-1 flex-col overflow-y-auto px-4 py-5 sm:px-6">
         {/* mt-auto keeps a short chat next to the input, like a real messenger */}
         <div className="mt-auto flex flex-col gap-2.5">
@@ -76,7 +103,8 @@ export default function ChatBox({
                 <span className="sr-only">{m.role === "player" ? "You: " : `${characterName}: `}</span>
                 {m.text}
               </p>
-              {i === 0 && sms && <SmsNotice sms={sms} />}
+              {i === 0 && videoClip && <VideoClipCard clip={videoClip} />}
+              {i === 0 && !videoClip && voiceClip && <VoiceNote clip={voiceClip} />}
             </Fragment>
           ))}
           {busy && <p className="text-sm text-ink-muted">{characterName} is typing…</p>}

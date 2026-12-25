@@ -23,7 +23,8 @@
   "opening_message": "Good afternoon, this is Rina from Bank Nusantara security. We detected a suspicious transfer of Rp4.750.000 from your account. Can you confirm it was you?",
   "sms": {
     "from": "BankNusantara",
-    "text": "482913 is your OTP to log in on a new device. It expires in 5 minutes. Do not share this code with anyone."
+    "text": "482913 is your OTP to log in on a new device. It expires in 5 minutes. Do not share this code with anyone.",
+    "trigger_pattern": "\\b(otp|code|kode|pin|verif\\w*|6[- ]?digit|six[- ]?digit)\\b"
   },
   "checklist": [
     {
