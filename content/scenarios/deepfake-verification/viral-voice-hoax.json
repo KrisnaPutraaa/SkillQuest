@@ -19,7 +19,7 @@
   },
   "mission": {
     "objective": "Calm the panic, question where the voice note came from, and avoid spreading an unverified rumor.",
-    "situation": "A dramatic 30-second voice note claiming a major bank is freezing all ATM withdrawals tomorrow hits your family WhatsApp group. Dewi tells everyone to pull out cash and forward it now."
+    "situation": "A dramatic voice note claiming a major bank is freezing all ATM withdrawals tomorrow hits your family WhatsApp group. Dewi tells everyone to pull out cash and forward it now."
   },
   "opening_message": "Guys, listen to this voice note my friend sent! Someone inside the bank said ATMs are shutting down tomorrow morning. Better withdraw cash tonight and forward this to everyone before it's too late!",
   "voice_clip": {

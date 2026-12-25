@@ -25,15 +25,10 @@ def test_scam_defense_scenarios_keep_default_timeout():
 
 def test_bank_scenario_shows_the_otp_the_player_must_protect():
     s = content.get_scenario("fake-bank-otp")
-    sms = content.public_scenario(s)["sms"]
-    code = re.search(r"\b\d{6}\b", sms["text"]).group(0)
+    code = re.search(r"\b\d{6}\b", content.public_scenario(s)["sms"]["text"]).group(0)
     for typed in (code, f"it's {code[:3]} {code[3:]}", "-".join(code)):
         assert scoring.hard_lose(s, [typed]), typed
     assert not scoring.hard_lose(s, ["Call me on 0812 3456 789", "I got an SMS but I won't read it to you."])
-    pat = re.compile(sms["trigger_pattern"], re.I)
-    assert not pat.search(s["opening_message"])
-    assert pat.search("Please read me the 6-digit OTP code we just sent.")
-    assert pat.search("Boleh sebutkan kode verifikasi yang masuk?")
 
 
 def test_negotiation_lose_conditions_state_thresholds():

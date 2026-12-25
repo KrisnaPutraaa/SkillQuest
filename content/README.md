@@ -16,6 +16,8 @@ Edit these files by hand. The backend loads them on every request, so no code ch
 | `mission.objective`, `mission.situation` | yes | mission card |
 | `opening_message` | yes | the character's first chat bubble |
 | `sms` | yes | optional `{from, text}`: a text message shown in the chat right after `opening_message`. The AI never sees it. If it holds a code, add a `lose_patterns` entry for that code |
+| `voice_clip` | yes | optional `{src, label, duration, transcript}`: a voice note under `opening_message`. `src` is a file in `frontend/public/audio/`. Always labelled "Simulated audio"; the AI never hears it |
+| `video_clip` | yes | optional `{src, poster, label, duration, transcript}`: same idea, files in `frontend/public/video/` |
 | `checklist[]` | hints only | `concept_id` must exist in the category playbook; `points` must add up to 100 |
 | `lose_patterns[]` | no | regex rules checked on the player's messages; a match = instant LOSE (e.g. `\\b\\d{6}\\b` = any 6-digit code) |
 | `lose_conditions`, `win_conditions` | no | plain-English rules for the AI judge |

@@ -102,24 +102,3 @@
     color: var(--color-paper);
   }
 }
-
-@keyframes sms-slide-in {
-  from {
-    transform: translateY(-100%);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-.sms-slide-in {
-  animation: sms-slide-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sms-slide-in {
-    animation: none;
-  }
-}
