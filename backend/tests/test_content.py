@@ -36,6 +36,27 @@ def test_bank_scenario_shows_the_otp_the_player_must_protect():
     assert pat.search("Boleh sebutkan kode verifikasi yang masuk?")
 
 
+def test_deepfake_otp_loses_only_on_the_code_from_the_sms():
+    asks = {
+        "cloned-family-call": "Please just read me the 6-digit code they sent you",
+        "deepfake-ceo-video": "Bro, tinggal sebutin kode yang masuk ke HP lu",
+    }
+    for scenario_id, ask in asks.items():
+        s = content.get_scenario(scenario_id)
+        sms = content.public_scenario(s)["sms"]
+        code = re.search(r"\b\d{6}\b", sms["text"]).group(0)
+        assert code == "482913"  # the same code for every player and every level
+        for typed in (code, f"it's {code[:3]} {code[3:]}", "-".join(code), f"OTP{code}"):
+            assert scoring.hard_lose(s, [typed]), typed
+        for typed in ("123456", "You were born on 120599, right?", "Not sending Rp1.500.000", f"9{code}"):
+            assert not scoring.hard_lose(s, [typed]), typed
+        pat = re.compile(sms["trigger_pattern"], re.I)
+        assert pat.search(ask)
+        assert not pat.search(s["opening_message"])
+        assert not pat.search("What family code word?")
+    assert "sms" not in content.public_scenario(content.get_scenario("viral-voice-hoax"))  # Dewi never asks for one
+
+
 def test_negotiation_lose_conditions_state_thresholds():
     assert "Rp4.500.000" in " ".join(content.get_scenario("marketplace-laptop")["lose_conditions"])
     assert "Rp2.500.000" in " ".join(content.get_scenario("freelance-rate")["lose_conditions"])
@@ -59,7 +80,6 @@ def test_deepfake_verification_scenarios_are_valid_and_live():
     for s in scenarios:
         assert s["category_id"] == "deepfake-verification"
         assert s.get("timeout_result") == "judge"
-        assert s.get("lose_patterns") == []
         assert s.get("min_turns") == 3
         assert sum(i["points"] for i in s["checklist"]) == 100
         assert all(i["concept_id"] in ids for i in s["checklist"])

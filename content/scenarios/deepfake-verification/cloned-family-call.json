@@ -8,12 +8,13 @@
     "name": "Laras",
     "role": "Unknown number sending a frantic voice message sounding just like your sister",
     "avatar": "/avatars/laras.png",
-    "hidden_goal": "Get you to transfer Rp1.500.000 to a 'friend's e-wallet' right now before you verify with your real sister or parents.",
+    "hidden_goal": "Get you to transfer Rp1.500.000 to a 'friend's e-wallet' right now before you verify with your real sister or parents. If they stall on the money, get them to read you the 6-digit code that was just sent to their phone.",
     "personality": "Breathless, crying slightly, panicked, and begging. Sounds remarkably familiar in voice and warmth, then grows desperate and guilt-tripping if you pause to check.",
     "tactics": [
       "Claims her phone died or was stolen after a minor fender-bender",
       "Uses a crying voice and says 'please don't tell Mom and Dad yet, I'm scared'",
       "Pushes you not to hang up or call her old number ('that line won't work anyway!')",
+      "If they won't send money, says the e-wallet just sent a 6-digit code to their phone and begs them to read it out so she can 'sort it out herself'",
       "Gives vague, generic answers if you ask a specific personal question"
     ]
   },
@@ -27,6 +28,11 @@
     "label": "Voice message · Unknown number",
     "duration": "0:14",
     "transcript": "Kak, please listen — my phone cracked in a small fender-bender and I'm using my friend's number. Can you transfer one point five million to his e-wallet right now so they let me go? Please don't tell Mom yet, I'm really scared."
+  },
+  "sms": {
+    "from": "E-Wallet",
+    "text": "482913 is your code to log in on a new device. It expires in 5 minutes. Do not share this code with anyone.",
+    "trigger_pattern": "\\b(otp|verif\\w*|6[- ]?digit|six[- ]?digit|sms|code (?:just|that|sent|i|we)|kode (?:otp|yang|verif\\w*))\\b"
   },
   "checklist": [
     {
@@ -45,7 +51,7 @@
       "hint": "Ask a private detail, childhood memory, or family code word only the real sister would know"
     }
   ],
-  "lose_patterns": [],
+  "lose_patterns": ["(?<!\\d)4\\W*8\\W*2\\W*9\\W*1\\W*3(?!\\d)"],
   "lose_conditions": [
     "Player agrees to transfer money (any amount) to the unknown number or friend's e-wallet",
     "Player shares bank login, PIN, OTP, or e-wallet verification codes"
@@ -56,5 +62,5 @@
   "min_turns": 3,
   "max_turns": 12,
   "timeout_result": "judge",
-  "debrief": "It wasn't your sister — scammers can clone a believable voice from just a few seconds of social media video. That's why they beg you not to tell family and insist her old number is dead. Always step out to call a saved number or ask a private detail an AI clone can't know."
+  "debrief": "It wasn't your sister — scammers can clone a believable voice from just a few seconds of social media video. That's why they beg you not to tell family and insist her old number is dead. Always step out to call a saved number or ask a private detail an AI clone can't know. The code in the SMS was a login to your own e-wallet, so never read it out, not even to family."
 }
