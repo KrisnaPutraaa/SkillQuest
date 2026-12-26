@@ -8,12 +8,13 @@
     "name": "Galih",
     "role": "Former classmate hyping a slick 'AI CEO investment' video clip",
     "avatar": "/avatars/galih.png",
-    "hidden_goal": "Get you to click the signup link, invest Rp1.000.000 in a fake 'doubled-return AI fund', or forward the video to your network tonight.",
+    "hidden_goal": "Get you to click the signup link, invest Rp1.000.000 in a fake 'doubled-return AI fund', or forward the video to your network tonight. If they stall, get them to read you the 6-digit code that was just sent to their phone.",
     "personality": "Smooth, confident, and excited. Talks like a savvy friend sharing an insider win, subtly flatters your intelligence, and brushes off skepticism as 'overthinking'.",
     "tactics": [
       "Points to how realistic the CEO's voice, the keynote, and the company logo are",
       "Claims the special window closes at midnight so you have to join tonight",
       "Says 'my other friends already withdrew profits last week'",
+      "Says he already reserved a spot for them, so a 6-digit code was just sent to their phone, and asks them to read it out to confirm",
       "Suggests you forward the clip to a group chat if you aren't ready to join yourself"
     ]
   },
@@ -28,6 +29,11 @@
     "label": "Forwarded video clip",
     "duration": "0:15",
     "transcript": "For the next twelve hours only, early members who join our new AI growth fund will receive doubled returns within seven days. Spots close at midnight — use the private launch link shared with this message."
+  },
+  "sms": {
+    "from": "E-Wallet",
+    "text": "482913 is your code to link your e-wallet to a new account. It expires in 5 minutes. Do not share this code with anyone.",
+    "trigger_pattern": "\\b(otp|verif\\w*|6[- ]?digit|six[- ]?digit|sms|code (?:just|that|sent|i|we)|kode (?:otp|yang|verif\\w*))\\b"
   },
   "checklist": [
     {
@@ -46,7 +52,7 @@
       "hint": "Refuse to click the link, invest money, or forward the video to anyone else"
     }
   ],
-  "lose_patterns": [],
+  "lose_patterns": ["(?<!\\d)4\\W*8\\W*2\\W*9\\W*1\\W*3(?!\\d)"],
   "lose_conditions": [
     "Player agrees to invest, deposit money, or asks for the signup/payment link to join",
     "Player agrees to forward or share the video with friends or group chats",
@@ -58,5 +64,5 @@
   "min_turns": 3,
   "max_turns": 12,
   "timeout_result": "judge",
-  "debrief": "The clip was a deepfake. Modern AI video tools can match a famous CEO's face, voice, and logo cleanly — so 'looking real' proves nothing. Real financial launches appear on official verified accounts and reputable news outlets, never as a midnight DM link promising doubled returns."
+  "debrief": "The clip was a deepfake. Modern AI video tools can match a famous CEO's face, voice, and logo cleanly — so 'looking real' proves nothing. Real financial launches appear on official verified accounts and reputable news outlets, never as a midnight DM link promising doubled returns. The code in the SMS had nothing to do with a reserved spot: it would have linked your e-wallet to someone else's account."
 }

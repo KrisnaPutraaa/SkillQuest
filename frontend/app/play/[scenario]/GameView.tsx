@@ -89,7 +89,7 @@ export default function GameView() {
     >
       <MissionCard scenario={scenario} meter={meter} focusHint={focusHint} />
 
-      <div className="flex min-h-0 min-w-0 flex-col [&>section]:flex-1">
+      <div className="flex min-h-0 min-w-0 flex-col">
         {error && <Notice>Your message wasn&apos;t sent. {error}</Notice>}
         <details className="border-b px-4 py-3 leading-snug lg:hidden">
           <summary className="cursor-pointer font-bold">What&apos;s going on?</summary>
@@ -104,27 +104,30 @@ export default function GameView() {
             </p>
           )}
         </details>
-        <ChatBox
-          key={scenario.id}
-          messages={messages}
-          characterName={scenario.character.name}
-          sms={scenario.sms}
-          voiceClip={scenario.voice_clip}
-          videoClip={scenario.video_clip}
-          onSend={send}
-          onEnd={() => finish(messages)}
-          busy={busy}
-          disabled={status !== "ongoing"}
-          maxTurns={scenario.max_turns}
-        />
-        {status !== "ongoing" && (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-ink bg-brand px-4 py-3 sm:px-6">
-            <p className="font-bold leading-snug">{END_MESSAGE[status]}</p>
-            <button type="button" onClick={() => finish(messages)} className="btn btn-solid shrink-0">
-              See your score
-            </button>
-          </div>
-        )}
+        {/* On phones 13rem is everything above the chat, so the reply box and the score bar stay on screen */}
+        <div className="flex h-[calc(100dvh-13rem)] min-h-[22rem] flex-col lg:h-auto lg:min-h-0 lg:flex-1">
+          <ChatBox
+            key={scenario.id}
+            messages={messages}
+            characterName={scenario.character.name}
+            sms={scenario.sms}
+            voiceClip={scenario.voice_clip}
+            videoClip={scenario.video_clip}
+            onSend={send}
+            onEnd={() => finish(messages)}
+            busy={busy}
+            disabled={status !== "ongoing"}
+            maxTurns={scenario.max_turns}
+          />
+          {status !== "ongoing" && (
+            <div className="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 border-t-2 border-ink bg-brand px-4 py-3 sm:px-6">
+              <p className="font-bold leading-snug">{END_MESSAGE[status]}</p>
+              <button type="button" onClick={() => finish(messages)} className="btn btn-solid shrink-0">
+                See your score
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       <aside className="border-t p-4 sm:p-6 lg:overflow-y-auto lg:border-t-0 lg:border-l">

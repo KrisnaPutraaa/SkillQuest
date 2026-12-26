@@ -56,8 +56,9 @@ export default function ChatBox({
   const canSend = !busy && !disabled && !tooLong && hasVisibleText(text);
 
   useEffect(() => {
-    // Scroll the log only, so the page itself never jumps.
-    log.current?.scrollTo({ top: log.current.scrollHeight });
+    // Scroll the log only, so the page itself never jumps. A new chat stays at the top: a clip can push the opening
+    // message out of view on phones.
+    if (messages.length > 1) log.current?.scrollTo({ top: log.current.scrollHeight });
   }, [messages, busy]);
 
   async function submit(e: React.FormEvent) {
@@ -69,7 +70,7 @@ export default function ChatBox({
   }
 
   return (
-    <section className="flex h-[calc(100dvh-13rem)] min-h-[22rem] min-w-0 flex-col lg:h-auto lg:min-h-0">
+    <section className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="flex items-center justify-between gap-3 border-b px-4 py-2 sm:px-6">
         <p className="min-w-0 text-ink-muted">
           <b className="text-ink">{characterName}</b>{" "}
@@ -117,7 +118,7 @@ export default function ChatBox({
           {length.toLocaleString("en")}).
         </p>
       )}
-      <form onSubmit={submit} className="flex gap-2 border-t px-4 py-3 sm:px-6">
+      <form onSubmit={submit} className="sticky bottom-0 flex gap-2 border-t bg-paper px-4 py-3 sm:px-6">
         <input
           dir="auto"
           aria-label="Your reply"
